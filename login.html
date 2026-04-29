@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Sinar Jaya - Login</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f2236" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #1a3a5c;
+      --primary-light: #2563a8;
+      --primary-dark: #0f2236;
+      --accent: #f0a500;
+      --accent-light: #ffd166;
+      --bg: #f0f4f8;
+      --card: #ffffff;
+      --text: #1a2533;
+      --text-muted: #6b7a8d;
+      --border: #dce4ee;
+      --danger: #ef4444;
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body {
+      font-family:'Plus Jakarta Sans',sans-serif;
+      background:var(--primary-dark);
+      min-height:100vh;
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      padding:24px 20px;
+      position:relative; overflow:hidden;
+    }
+
+    /* BACKGROUND DECORATION */
+    .bg-circle {
+      position:absolute; border-radius:50%;
+      background:rgba(255,255,255,0.03);
+    }
+    .bg-circle-1 { width:300px; height:300px; top:-80px; right:-80px; }
+    .bg-circle-2 { width:200px; height:200px; bottom:-60px; left:-60px; }
+    .bg-circle-3 { width:150px; height:150px; top:40%; left:-40px; }
+
+    /* LOGO AREA */
+    .login-logo {
+      display:flex; flex-direction:column;
+      align-items:center; gap:12px;
+      margin-bottom:32px; position:relative; z-index:1;
+    }
+    .logo-icon {
+      width:80px; height:80px; border-radius:22px;
+      background:var(--accent);
+      display:flex; align-items:center; justify-content:center;
+      font-size:32px; font-weight:800; color:var(--primary-dark);
+      box-shadow:0 8px 32px rgba(240,165,0,0.35);
+    }
+    .logo-name {
+      font-size:26px; font-weight:800; color:#fff;
+      letter-spacing:0.5px;
+    }
+    .logo-sub {
+      font-size:13px; color:rgba(255,255,255,0.5);
+      font-weight:500; margin-top:-8px;
+    }
+
+    /* CARD */
+    .login-card {
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:28px 24px;
+      width:100%; max-width:380px;
+      box-shadow:0 20px 60px rgba(0,0,0,0.3);
+      position:relative; z-index:1;
+    }
+    .card-title {
+      font-size:20px; font-weight:800;
+      color:var(--text); margin-bottom:4px;
+    }
+    .card-sub {
+      font-size:13px; color:var(--text-muted);
+      font-weight:500; margin-bottom:24px;
+    }
+
+    /* FORM */
+    .form-group { display:flex; flex-direction:column; gap:6px; margin-bottom:16px; }
+    .form-label {
+      font-size:12px; font-weight:700;
+      color:var(--text-muted);
+      display:flex; align-items:center; gap:6px;
+    }
+    .form-label i { color:var(--primary-light); font-size:11px; }
+    .input-wrap { position:relative; }
+    .form-input {
+      width:100%; padding:13px 44px 13px 14px;
+      border:1.5px solid var(--border);
+      border-radius:var(--radius-sm);
+      font-family:inherit; font-size:15px;
+      color:var(--text); outline:none; background:#fff;
+      transition:border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-input:focus {
+      border-color:var(--primary-light);
+      box-shadow:0 0 0 3px rgba(37,99,168,0.1);
+    }
+    .form-input.error { border-color:var(--danger); }
+    .input-icon {
+      position:absolute; left:14px; top:50%;
+      transform:translateY(-50%);
+      color:var(--text-muted); font-size:14px;
+      pointer-events:none;
+    }
+    .form-input { padding-left:40px; }
+    .btn-toggle-pass {
+      position:absolute; right:12px; top:50%;
+      transform:translateY(-50%);
+      background:none; border:none; cursor:pointer;
+      color:var(--text-muted); font-size:14px; padding:4px;
+    }
+
+    /* ERROR MSG */
+    .error-msg {
+      background:#fce4ec; border-radius:var(--radius-sm);
+      padding:12px 14px; margin-bottom:16px;
+      display:none; align-items:center; gap:8px;
+      font-size:13px; font-weight:600; color:#c62828;
+    }
+    .error-msg.show { display:flex; }
+    .error-msg i { flex-shrink:0; }
+
+    /* SUBMIT */
+    .btn-login {
+      width:100%; padding:15px;
+      background:linear-gradient(135deg,var(--primary),var(--primary-light));
+      color:#fff; border:none; border-radius:var(--radius-sm);
+      font-family:inherit; font-size:15px; font-weight:800;
+      cursor:pointer; margin-top:8px;
+      box-shadow:0 4px 16px rgba(26,58,92,0.3);
+      display:flex; align-items:center; justify-content:center; gap:8px;
+      transition:opacity 0.2s, transform 0.1s;
+    }
+    .btn-login:active { opacity:0.9; transform:scale(0.99); }
+    .btn-login:disabled { opacity:0.6; cursor:not-allowed; }
+    .btn-login .spinner-inline {
+      width:18px; height:18px;
+      border:2px solid rgba(255,255,255,0.4);
+      border-top-color:#fff;
+      border-radius:50%;
+      animation:spin 0.7s linear infinite;
+      display:none;
+    }
+    .btn-login.loading .spinner-inline { display:block; }
+    .btn-login.loading .btn-text { display:none; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+
+    /* FOOTER */
+    .login-footer {
+      margin-top:20px; text-align:center;
+      color:rgba(255,255,255,0.4);
+      font-size:12px; font-weight:500;
+      position:relative; z-index:1;
+    }
+    .login-footer strong { color:rgba(255,255,255,0.6); }
+
+    /* HINT */
+    .demo-hint {
+      margin-top:16px; padding:10px 14px;
+      background:rgba(255,255,255,0.06);
+      border-radius:var(--radius-sm);
+      display:flex; align-items:center; gap:8px;
+      font-size:11px; color:rgba(255,255,255,0.5);
+      font-weight:500;
+    }
+    .demo-hint i { color:var(--accent); flex-shrink:0; }
+
+    /* LOADING SCREEN */
+    .loading-screen {
+      position:fixed; inset:0; background:var(--primary-dark);
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center; z-index:9999; gap:16px;
+    }
+    .load-logo { width:64px; height:64px; background:var(--accent); border-radius:18px; display:flex; align-items:center; justify-content:center; font-size:28px; color:var(--primary-dark); font-weight:800; }
+    .loading-screen p { color:rgba(255,255,255,0.7); font-size:14px; font-weight:500; }
+    .spinner { width:32px; height:32px; border:3px solid rgba(255,255,255,0.2); border-top-color:var(--accent); border-radius:50%; animation:spin 0.8s linear infinite; }
+  </style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div class="loading-screen" id="loadingScreen">
+  <div class="load-logo">SJ</div>
+  <p>Memuat aplikasi...</p>
+  <div class="spinner"></div>
+</div>
+
+<!-- BG DECORATION -->
+<div class="bg-circle bg-circle-1"></div>
+<div class="bg-circle bg-circle-2"></div>
+<div class="bg-circle bg-circle-3"></div>
+
+<!-- LOGO -->
+<div class="login-logo">
+  <div class="logo-icon" id="logoIcon">SJ</div>
+  <div class="logo-name" id="logoName">Sinar Jaya</div>
+  <div class="logo-sub">Sistem Kasir Digital</div>
+</div>
+
+<!-- CARD -->
+<div class="login-card">
+  <div class="card-title">Selamat Datang 👋</div>
+  <div class="card-sub">Silakan masuk untuk melanjutkan</div>
+
+  <!-- ERROR -->
+  <div class="error-msg" id="errorMsg">
+    <i class="fas fa-exclamation-circle"></i>
+    <span id="errorText">Username atau password salah.</span>
+  </div>
+
+  <!-- USERNAME -->
+  <div class="form-group">
+    <div class="form-label"><i class="fas fa-user"></i> Username</div>
+    <div class="input-wrap">
+      <i class="input-icon fas fa-user"></i>
+      <input
+        class="form-input" type="text" id="inputUsername"
+        placeholder="Masukkan username"
+        autocomplete="username"
+        onkeydown="handleEnter(event)"
+      />
+    </div>
+  </div>
+
+  <!-- PASSWORD -->
+  <div class="form-group">
+    <div class="form-label"><i class="fas fa-lock"></i> Password</div>
+    <div class="input-wrap">
+      <i class="input-icon fas fa-lock"></i>
+      <input
+        class="form-input" type="password" id="inputPassword"
+        placeholder="Masukkan password"
+        autocomplete="current-password"
+        onkeydown="handleEnter(event)"
+      />
+      <button class="btn-toggle-pass" type="button" onclick="togglePass()">
+        <i class="fas fa-eye" id="eyeIcon"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- SUBMIT -->
+  <button class="btn-login" id="btnLogin" onclick="doLogin()">
+    <div class="spinner-inline"></div>
+    <span class="btn-text"><i class="fas fa-sign-in-alt"></i> Masuk</span>
+  </button>
+</div>
+
+<!-- HINT -->
+<div class="demo-hint">
+  <i class="fas fa-info-circle"></i>
+  <span>Login pertama: username <strong style="color:rgba(255,255,255,0.7)">admin</strong> · password <strong style="color:rgba(255,255,255,0.7)">admin123</strong></span>
+</div>
+
+<!-- FOOTER -->
+<div class="login-footer">
+  &copy; 2025 <strong>Sinar Jaya</strong> · Dibuat dengan ❤️
+</div>
+
+<script src="db.js"></script>
+<script src="models.js"></script>
+<script>
+  // ===================== TOGGLE PASSWORD =====================
+  function togglePass() {
+    const input = document.getElementById("inputPassword");
+    const icon = document.getElementById("eyeIcon");
+    if (input.type === "password") {
+      input.type = "text";
+      icon.className = "fas fa-eye-slash";
+    } else {
+      input.type = "password";
+      icon.className = "fas fa-eye";
+    }
+  }
+
+  // ===================== ENTER KEY =====================
+  function handleEnter(e) {
+    if (e.key === "Enter") doLogin();
+  }
+
+  // ===================== SHOW ERROR =====================
+  function showError(msg) {
+    const el = document.getElementById("errorMsg");
+    document.getElementById("errorText").textContent = msg;
+    el.classList.add("show");
+    document.getElementById("inputUsername").classList.add("error");
+    document.getElementById("inputPassword").classList.add("error");
+    // Shake animation
+    const card = document.querySelector(".login-card");
+    card.style.animation = "none";
+    card.offsetHeight;
+    card.style.animation = "shake 0.4s ease";
+  }
+
+  function hideError() {
+    document.getElementById("errorMsg").classList.remove("show");
+    document.getElementById("inputUsername").classList.remove("error");
+    document.getElementById("inputPassword").classList.remove("error");
+  }
+
+  // ===================== LOGIN =====================
+  async function doLogin() {
+    const username = document.getElementById("inputUsername").value.trim().toLowerCase();
+    const password = document.getElementById("inputPassword").value;
+    const btn = document.getElementById("btnLogin");
+
+    hideError();
+
+    if (!username) { showError("Username tidak boleh kosong."); return; }
+    if (!password) { showError("Password tidak boleh kosong."); return; }
+
+    // Loading state
+    btn.disabled = true;
+    btn.classList.add("loading");
+
+    // Simulasi delay singkat biar terasa responsive
+    await new Promise(r => setTimeout(r, 600));
+
+    const user = UserDB.login(username, password);
+
+    btn.disabled = false;
+    btn.classList.remove("loading");
+
+    if (!user) {
+      showError("Username atau password salah.");
+      document.getElementById("inputPassword").value = "";
+      document.getElementById("inputPassword").focus();
+      return;
+    }
+
+    // Simpan session
+    Session.set({
+      id_user: user.id_user,
+      nama_user: user.nama_user,
+      username: user.username,
+      role: user.role,
+    });
+
+    // Redirect ke beranda
+    window.location.href = "index.html";
+  }
+
+  // ===================== LOAD TOKO INFO =====================
+  function loadTokoInfo() {
+    const toko = TokoDB.get();
+    if (toko) {
+      if (toko.nama_toko) document.getElementById("logoName").textContent = toko.nama_toko;
+      if (toko.logo) {
+        const logoEl = document.getElementById("logoIcon");
+        logoEl.innerHTML = `<img src="${toko.logo}" style="width:100%;height:100%;object-fit:cover;border-radius:18px" />`;
+      }
+    }
+  }
+
+  // ===================== SHAKE STYLE =====================
+  const shakeStyle = document.createElement("style");
+  shakeStyle.textContent = `
+    @keyframes shake {
+      0%,100%{transform:translateX(0)}
+      20%{transform:translateX(-8px)}
+      40%{transform:translateX(8px)}
+      60%{transform:translateX(-6px)}
+      80%{transform:translateX(6px)}
+    }
+  `;
+  document.head.appendChild(shakeStyle);
+
+  // ===================== INIT =====================
+  async function init() {
+    await initDatabase();
+
+    // Jika sudah login, langsung ke beranda
+    if (Session.isLoggedIn()) {
+      window.location.href = "index.html";
+      return;
+    }
+
+    loadTokoInfo();
+    document.getElementById("loadingScreen").style.display = "none";
+    // Fokus ke input username
+    setTimeout(() => document.getElementById("inputUsername").focus(), 300);
+  }
+  init();
+</script>
+</body>
+</html>

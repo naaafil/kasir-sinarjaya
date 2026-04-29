@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Sinar Jaya - Data Barang</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1a3a5c" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #1a3a5c;
+      --primary-light: #2563a8;
+      --primary-dark: #0f2236;
+      --accent: #f0a500;
+      --accent-light: #ffd166;
+      --bg: #f0f4f8;
+      --card: #ffffff;
+      --text: #1a2533;
+      --text-muted: #6b7a8d;
+      --border: #dce4ee;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --shadow-card: 0 2px 12px rgba(26,58,92,0.08);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { font-family:'Plus Jakarta Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding-bottom:90px; }
+
+    /* HEADER */
+    .header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary) 60%, var(--primary-light));
+      padding: 16px 20px env(safe-area-inset-top,0px);
+      position: sticky; top:0; z-index:50;
+    }
+    .header-top { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+    .btn-back {
+      width:36px; height:36px; border-radius:10px;
+      background:rgba(255,255,255,0.15); border:none;
+      color:#fff; font-size:16px; cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .header-title { color:#fff; font-size:17px; font-weight:800; flex:1; }
+    .btn-add {
+      width:36px; height:36px; border-radius:10px;
+      background:var(--accent); border:none;
+      color:var(--primary-dark); font-size:16px; cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+      font-weight:800;
+    }
+
+    /* STATS */
+    .stats-row {
+      display:flex; gap:10px; margin-bottom:14px;
+    }
+    .stat-pill {
+      flex:1; background:rgba(255,255,255,0.15);
+      border-radius:10px; padding:8px 12px;
+      display:flex; align-items:center; gap:8px;
+    }
+    .stat-pill i { color:var(--accent-light); font-size:13px; }
+    .stat-pill span { color:#fff; font-size:11px; font-weight:600; }
+    .stat-pill strong { color:#fff; font-size:14px; font-weight:800; }
+
+    /* SEARCH & FILTER */
+    .search-wrap {
+      display:flex; gap:8px;
+    }
+    .search-box {
+      flex:1; background:rgba(255,255,255,0.15);
+      border:1px solid rgba(255,255,255,0.2);
+      border-radius:10px; padding:10px 14px;
+      color:#fff; font-family:inherit; font-size:13px;
+      outline:none;
+    }
+    .search-box::placeholder { color:rgba(255,255,255,0.5); }
+    .btn-filter {
+      width:40px; height:40px; border-radius:10px;
+      background:rgba(255,255,255,0.15); border:none;
+      color:#fff; font-size:14px; cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+      flex-shrink:0;
+    }
+
+    /* FILTER CHIPS */
+    .filter-chips {
+      display:flex; gap:8px; overflow-x:auto;
+      padding:14px 20px 0; scrollbar-width:none;
+    }
+    .filter-chips::-webkit-scrollbar { display:none; }
+    .chip {
+      padding:6px 14px; border-radius:20px;
+      border:1.5px solid var(--border);
+      background:var(--card); color:var(--text-muted);
+      font-size:11px; font-weight:700; cursor:pointer;
+      white-space:nowrap; transition:all 0.2s;
+      font-family:inherit;
+    }
+    .chip.active {
+      background:var(--primary); color:#fff; border-color:var(--primary);
+    }
+
+    /* GRID BARANG */
+    .barang-grid {
+      display:grid;
+      grid-template-columns: repeat(2,1fr);
+      gap:12px;
+      padding:14px 20px;
+    }
+    .barang-card {
+      background:var(--card);
+      border-radius:var(--radius);
+      overflow:hidden;
+      box-shadow:var(--shadow-card);
+      border:1px solid var(--border);
+      cursor:pointer;
+      transition:transform 0.15s;
+      position:relative;
+    }
+    .barang-card:active { transform:scale(0.97); }
+    .barang-foto {
+      width:100%; aspect-ratio:1/1;
+      object-fit:cover; display:block;
+      background:#f0f4f8;
+    }
+    .barang-foto-placeholder {
+      width:100%; aspect-ratio:1/1;
+      background:linear-gradient(135deg,#e3f2fd,#bbdefb);
+      display:flex; align-items:center; justify-content:center;
+      font-size:36px; color:#90caf9;
+    }
+    .barang-info { padding:10px; }
+    .barang-nama {
+      font-size:12px; font-weight:700; color:var(--text);
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      margin-bottom:2px;
+    }
+    .barang-harga {
+      font-size:13px; font-weight:800; color:var(--primary-light);
+    }
+    .barang-stok {
+      font-size:10px; font-weight:600;
+      margin-top:4px;
+    }
+    .stok-ok { color:var(--success); }
+    .stok-habis { color:var(--danger); }
+    .barang-kategori {
+      position:absolute; top:8px; left:8px;
+      background:rgba(26,58,92,0.85);
+      color:#fff; font-size:9px; font-weight:700;
+      padding:3px 8px; border-radius:20px;
+    }
+    .barang-actions {
+      position:absolute; top:8px; right:8px;
+      display:flex; flex-direction:column; gap:4px;
+    }
+    .btn-action {
+      width:28px; height:28px; border-radius:8px;
+      border:none; cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+      font-size:11px;
+    }
+    .btn-edit { background:rgba(255,255,255,0.9); color:var(--primary); }
+    .btn-delete { background:rgba(239,68,68,0.9); color:#fff; }
+
+    /* EMPTY */
+    .empty-state {
+      text-align:center; padding:48px 20px;
+      color:var(--text-muted);
+    }
+    .empty-state i { font-size:48px; opacity:0.3; margin-bottom:12px; display:block; }
+    .empty-state p { font-size:14px; font-weight:600; }
+    .empty-state small { font-size:12px; }
+
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position:fixed; bottom:0; left:0; right:0;
+      background:var(--card); border-top:1px solid var(--border);
+      display:flex; padding-bottom:env(safe-area-inset-bottom,0px);
+      z-index:100; box-shadow:0 -4px 20px rgba(26,58,92,0.08);
+    }
+    .nav-item {
+      flex:1; display:flex; flex-direction:column;
+      align-items:center; padding:10px 4px 8px;
+      cursor:pointer; text-decoration:none;
+      color:var(--text-muted); font-size:10px; font-weight:600; gap:3px;
+    }
+    .nav-item i { font-size:18px; }
+    .nav-item.active { color:var(--primary-light); }
+
+    /* =============== MODAL FORM =============== */
+    .overlay {
+      position:fixed; inset:0;
+      background:rgba(0,0,0,0.55);
+      z-index:200; display:none;
+      align-items:flex-end; justify-content:center;
+    }
+    .overlay.show { display:flex; }
+    .modal-sheet {
+      background:var(--card);
+      border-radius:20px 20px 0 0;
+      width:100%; max-width:480px;
+      max-height:92vh; overflow-y:auto;
+      animation:slideUp 0.3s ease;
+      padding-bottom:env(safe-area-inset-bottom,0px);
+    }
+    @keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+    .modal-handle {
+      width:40px; height:4px; background:var(--border);
+      border-radius:2px; margin:12px auto 0;
+    }
+    .modal-header {
+      padding:16px 20px; border-bottom:1px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .modal-title { font-size:16px; font-weight:800; }
+    .btn-close {
+      width:32px; height:32px; border-radius:8px;
+      background:var(--bg); border:none; cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+      color:var(--text-muted); font-size:14px;
+    }
+    .modal-body { padding:20px; display:flex; flex-direction:column; gap:14px; }
+
+    /* FOTO UPLOAD */
+    .foto-upload {
+      width:100%; aspect-ratio:16/9;
+      border:2px dashed var(--border);
+      border-radius:var(--radius);
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      gap:8px; cursor:pointer;
+      overflow:hidden; position:relative;
+      background:var(--bg);
+    }
+    .foto-upload img {
+      width:100%; height:100%; object-fit:cover;
+      position:absolute; inset:0;
+    }
+    .foto-upload-label {
+      color:var(--text-muted); font-size:12px; font-weight:600;
+      text-align:center; z-index:1;
+    }
+    .foto-upload i { font-size:28px; color:var(--border); z-index:1; }
+    .foto-btn-row {
+      display:flex; gap:8px;
+    }
+    .btn-foto {
+      flex:1; padding:10px;
+      border:1.5px solid var(--border);
+      border-radius:var(--radius-sm);
+      background:var(--bg); color:var(--text);
+      font-family:inherit; font-size:12px; font-weight:700;
+      cursor:pointer; display:flex; align-items:center;
+      justify-content:center; gap:6px;
+    }
+    .btn-foto:active { background:var(--border); }
+
+    /* FORM */
+    .form-group { display:flex; flex-direction:column; gap:6px; }
+    .form-label { font-size:12px; font-weight:700; color:var(--text-muted); }
+    .form-input {
+      padding:12px 14px; border:1.5px solid var(--border);
+      border-radius:var(--radius-sm); font-family:inherit;
+      font-size:14px; color:var(--text); outline:none;
+      background:#fff; transition:border-color 0.2s;
+    }
+    .form-input:focus { border-color:var(--primary-light); }
+    .form-select {
+      padding:12px 14px; border:1.5px solid var(--border);
+      border-radius:var(--radius-sm); font-family:inherit;
+      font-size:14px; color:var(--text); outline:none;
+      background:#fff; appearance:none;
+    }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .btn-submit {
+      width:100%; padding:14px;
+      background:var(--primary); color:#fff;
+      border:none; border-radius:var(--radius-sm);
+      font-family:inherit; font-size:15px; font-weight:800;
+      cursor:pointer; margin-top:4px;
+    }
+    .btn-submit:active { opacity:0.85; }
+
+    /* =============== MODAL FOTO VIEWER =============== */
+    .foto-viewer {
+      position:fixed; inset:0;
+      background:rgba(0,0,0,0.92);
+      z-index:999;
+      display:none;
+      align-items:center; justify-content:center;
+      flex-direction:column;
+    }
+    .foto-viewer.show { display:flex; }
+    .foto-viewer img {
+      max-width:90vw; max-height:80vh;
+      border-radius:12px;
+      touch-action:pinch-zoom;
+      object-fit:contain;
+    }
+    .foto-viewer-close {
+      position:absolute; top:20px; right:20px;
+      width:40px; height:40px; border-radius:50%;
+      background:rgba(255,255,255,0.15);
+      border:none; color:#fff; font-size:18px;
+      cursor:pointer; display:flex;
+      align-items:center; justify-content:center;
+    }
+
+    /* MODAL KONFIRMASI HAPUS */
+    .confirm-modal {
+      position:fixed; inset:0;
+      background:rgba(0,0,0,0.55);
+      z-index:300; display:none;
+      align-items:center; justify-content:center;
+      padding:20px;
+    }
+    .confirm-modal.show { display:flex; }
+    .confirm-box {
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:24px; width:100%; max-width:320px;
+      animation:popIn 0.2s ease;
+    }
+    @keyframes popIn { from{transform:scale(0.9);opacity:0} to{transform:scale(1);opacity:1} }
+    .confirm-box h3 { font-size:16px; font-weight:800; margin-bottom:8px; }
+    .confirm-box p { font-size:13px; color:var(--text-muted); margin-bottom:20px; }
+    .confirm-actions { display:flex; gap:10px; }
+    .btn { flex:1; padding:12px; border:none; border-radius:var(--radius-sm); font-family:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+    .btn-secondary { background:var(--bg); color:var(--text); }
+    .btn-danger { background:var(--danger); color:#fff; }
+
+    /* TOAST */
+    .toast {
+      position:fixed; bottom:90px; left:50%;
+      transform:translateX(-50%) translateY(20px);
+      background:var(--primary-dark); color:#fff;
+      padding:10px 20px; border-radius:20px;
+      font-size:13px; font-weight:600;
+      opacity:0; transition:all 0.3s;
+      z-index:9999; white-space:nowrap; pointer-events:none;
+    }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+    /* LOADING */
+    .loading-screen {
+      position:fixed; inset:0;
+      background:var(--primary-dark);
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      z-index:9999; gap:16px;
+    }
+    .loading-screen .load-logo {
+      width:64px; height:64px; background:var(--accent);
+      border-radius:18px; display:flex; align-items:center;
+      justify-content:center; font-size:28px;
+      color:var(--primary-dark); font-weight:800;
+    }
+    .loading-screen p { color:rgba(255,255,255,0.7); font-size:14px; font-weight:500; }
+    .spinner { width:32px; height:32px; border:3px solid rgba(255,255,255,0.2); border-top-color:var(--accent); border-radius:50%; animation:spin 0.8s linear infinite; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+  </style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div class="loading-screen" id="loadingScreen">
+  <div class="load-logo">SJ</div>
+  <p>Memuat data barang...</p>
+  <div class="spinner"></div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <button class="btn-back" onclick="window.location.href='index.html'">
+      <i class="fas fa-arrow-left"></i>
+    </button>
+    <div class="header-title">Data Barang</div>
+    <button class="btn-add" onclick="openFormTambah()">
+      <i class="fas fa-plus"></i>
+    </button>
+  </div>
+  <div class="stats-row">
+    <div class="stat-pill">
+      <i class="fas fa-tags"></i>
+      <div>
+        <div><strong id="statJenis">0</strong></div>
+        <span>Jenis</span>
+      </div>
+    </div>
+    <div class="stat-pill">
+      <i class="fas fa-cubes"></i>
+      <div>
+        <div><strong id="statStok">0</strong></div>
+        <span>Total Stok</span>
+      </div>
+    </div>
+  </div>
+  <div class="search-wrap">
+    <input class="search-box" type="search" placeholder="🔍  Cari nama atau kode barang..." id="searchInput" oninput="handleSearch()" />
+  </div>
+</div>
+
+<!-- FILTER CHIPS -->
+<div class="filter-chips" id="filterChips">
+  <button class="chip active" onclick="setFilter('')">Semua</button>
+  <button class="chip" onclick="setFilter('Print')">Print</button>
+  <button class="chip" onclick="setFilter('Fotokopi')">Fotokopi</button>
+  <button class="chip" onclick="setFilter('BRI')">BRI</button>
+  <button class="chip" onclick="setFilter('Jajan')">Jajan</button>
+  <button class="chip" onclick="setFilter('Lainnya')">Lainnya</button>
+</div>
+
+<!-- GRID BARANG -->
+<div class="barang-grid" id="barangGrid"></div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <a class="nav-item" onclick="window.location.href='index.html'">
+    <i class="fas fa-home"></i> Beranda
+  </a>
+  <a class="nav-item" onclick="window.location.href='kasir.html'">
+    <i class="fas fa-cash-register"></i> Kasir
+  </a>
+  <a class="nav-item" onclick="window.location.href='riwayat.html'">
+    <i class="fas fa-history"></i> Riwayat
+  </a>
+  <a class="nav-item" onclick="window.location.href='laporan.html'">
+    <i class="fas fa-chart-bar"></i> Laporan
+  </a>
+</nav>
+
+<!-- ===== MODAL FORM BARANG ===== -->
+<div class="overlay" id="formOverlay">
+  <div class="modal-sheet" id="formSheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title" id="formTitle">Tambah Barang</div>
+      <button class="btn-close" onclick="closeForm()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+
+      <!-- FOTO -->
+      <div class="form-group">
+        <div class="form-label">Foto Barang</div>
+        <div class="foto-upload" id="fotoPreview" onclick="triggerFotoMenu()">
+          <i class="fas fa-image"></i>
+          <div class="foto-upload-label">Ketuk untuk pilih foto</div>
+        </div>
+        <div class="foto-btn-row">
+          <button class="btn-foto" onclick="piliGaleri()">
+            <i class="fas fa-images"></i> Galeri
+          </button>
+          <button class="btn-foto" onclick="bukaKamera()">
+            <i class="fas fa-camera"></i> Kamera
+          </button>
+          <button class="btn-foto" onclick="hapusFoto()" id="btnHapusFoto" style="display:none; color:var(--danger);">
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+        <input type="file" id="inputGaleri" accept="image/*" style="display:none" onchange="handleFotoFile(this)" />
+        <input type="file" id="inputKamera" accept="image/*" capture="environment" style="display:none" onchange="handleFotoFile(this)" />
+      </div>
+
+      <!-- NAMA & KODE -->
+      <div class="form-group">
+        <div class="form-label">Nama Barang *</div>
+        <input class="form-input" type="text" id="fnama" placeholder="cth: Print A4 Hitam Putih" />
+      </div>
+      <div class="form-group">
+        <div class="form-label">Kode Barcode</div>
+        <input class="form-input" type="text" id="fkode" placeholder="Opsional" />
+      </div>
+
+      <!-- HARGA -->
+      <div class="form-row">
+        <div class="form-group">
+          <div class="form-label">Harga Beli (Rp)</div>
+          <input class="form-input" type="number" id="fharga_beli" placeholder="0" min="0" />
+        </div>
+        <div class="form-group">
+          <div class="form-label">Harga Jual (Rp) *</div>
+          <input class="form-input" type="number" id="fharga_jual" placeholder="0" min="0" />
+        </div>
+      </div>
+
+      <!-- STOK & KATEGORI -->
+      <div class="form-row">
+        <div class="form-group">
+          <div class="form-label">Stok</div>
+          <input class="form-input" type="number" id="fstok" placeholder="0" min="0" />
+        </div>
+        <div class="form-group">
+          <div class="form-label">Kategori *</div>
+          <select class="form-select form-input" id="fkategori">
+            <option value="Print">Print</option>
+            <option value="Fotokopi">Fotokopi</option>
+            <option value="BRI">BRI</option>
+            <option value="Jajan">Jajan</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn-submit" id="btnSubmit" onclick="submitForm()">Simpan Barang</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL FOTO VIEWER ===== -->
+<div class="foto-viewer" id="fotoViewer" onclick="closeFotoViewer()">
+  <button class="foto-viewer-close" onclick="closeFotoViewer()">
+    <i class="fas fa-times"></i>
+  </button>
+  <img id="fotoViewerImg" src="" alt="Foto Barang" onclick="event.stopPropagation()" />
+</div>
+
+<!-- ===== MODAL KONFIRMASI HAPUS ===== -->
+<div class="confirm-modal" id="confirmModal">
+  <div class="confirm-box">
+    <h3>🗑️ Hapus Barang?</h3>
+    <p id="confirmMsg">Barang ini akan dihapus permanen dan tidak bisa dikembalikan.</p>
+    <div class="confirm-actions">
+      <button class="btn btn-secondary" onclick="closeConfirm()">Batal</button>
+      <button class="btn btn-danger" onclick="doDelete()">Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="db.js"></script>
+<script src="models.js"></script>
+<script>
+  let currentFilter = "";
+  let currentSearch = "";
+  let editId = null;
+  let fotoBase64 = null;
+  let deleteId = null;
+
+  // ===================== RENDER =====================
+  function renderBarang() {
+    const list = BarangDB.getAll(currentSearch, currentFilter);
+    const grid = document.getElementById("barangGrid");
+
+    const stat = BarangDB.getTotalJenisStok();
+    document.getElementById("statJenis").textContent = stat?.total_jenis || 0;
+    document.getElementById("statStok").textContent = stat?.total_stok || 0;
+
+    if (list.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state" style="grid-column:1/-1">
+          <i class="fas fa-box-open"></i>
+          <p>Belum ada barang</p>
+          <small>${currentSearch || currentFilter ? 'Coba kata kunci lain' : 'Ketuk + untuk menambah barang'}</small>
+        </div>`;
+      return;
+    }
+
+    grid.innerHTML = list.map(b => {
+      const foto = b.foto
+        ? `<img class="barang-foto" src="${b.foto}" alt="${b.nama_barang}" onclick="viewFoto('${b.foto}', event)" />`
+        : `<div class="barang-foto-placeholder"><i class="fas fa-box"></i></div>`;
+      const stokClass = b.stok > 0 ? "stok-ok" : "stok-habis";
+      const stokLabel = b.stok > 0 ? `Stok: ${b.stok}` : "Stok Habis";
+      return `
+        <div class="barang-card">
+          ${foto}
+          <div class="barang-kategori">${b.kategori}</div>
+          <div class="barang-actions">
+            <button class="btn-action btn-edit" onclick="openFormEdit(${b.id_barang}, event)">
+              <i class="fas fa-pen"></i>
+            </button>
+            <button class="btn-action btn-delete" onclick="showConfirmDelete(${b.id_barang}, '${b.nama_barang.replace(/'/g,"\\'")}', event)">
+              <i class="fas fa-trash"></i>
+            </button>
+          </div>
+          <div class="barang-info">
+            <div class="barang-nama">${b.nama_barang}</div>
+            <div class="barang-harga">${formatRupiah(b.harga_jual)}</div>
+            <div class="barang-stok ${stokClass}">${stokLabel}</div>
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  // ===================== FILTER & SEARCH =====================
+  function setFilter(kat) {
+    currentFilter = kat;
+    document.querySelectorAll(".chip").forEach(c => {
+      c.classList.toggle("active", c.textContent === (kat || "Semua"));
+    });
+    renderBarang();
+  }
+
+  function handleSearch() {
+    currentSearch = document.getElementById("searchInput").value.trim();
+    renderBarang();
+  }
+
+  // ===================== FORM =====================
+  function openFormTambah() {
+    editId = null;
+    fotoBase64 = null;
+    resetForm();
+    document.getElementById("formTitle").textContent = "Tambah Barang";
+    document.getElementById("btnSubmit").textContent = "Simpan Barang";
+    document.getElementById("formOverlay").classList.add("show");
+  }
+
+  function openFormEdit(id, e) {
+    e.stopPropagation();
+    const b = BarangDB.getById(id);
+    if (!b) return;
+    editId = id;
+    fotoBase64 = b.foto || null;
+
+    document.getElementById("fnama").value = b.nama_barang;
+    document.getElementById("fkode").value = b.kode_barcode || "";
+    document.getElementById("fharga_beli").value = b.harga_beli;
+    document.getElementById("fharga_jual").value = b.harga_jual;
+    document.getElementById("fstok").value = b.stok;
+    document.getElementById("fkategori").value = b.kategori;
+
+    const prev = document.getElementById("fotoPreview");
+    if (b.foto) {
+      prev.innerHTML = `<img src="${b.foto}" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0" />`;
+      document.getElementById("btnHapusFoto").style.display = "flex";
+    } else {
+      resetFotoPreview();
+    }
+
+    document.getElementById("formTitle").textContent = "Edit Barang";
+    document.getElementById("btnSubmit").textContent = "Simpan Perubahan";
+    document.getElementById("formOverlay").classList.add("show");
+  }
+
+  function closeForm() {
+    document.getElementById("formOverlay").classList.remove("show");
+    resetForm();
+  }
+
+  function resetForm() {
+    ["fnama","fkode","fharga_beli","fharga_jual","fstok"].forEach(id => {
+      document.getElementById(id).value = "";
+    });
+    document.getElementById("fkategori").value = "Print";
+    resetFotoPreview();
+    editId = null;
+    fotoBase64 = null;
+  }
+
+  function resetFotoPreview() {
+    document.getElementById("fotoPreview").innerHTML = `
+      <i class="fas fa-image"></i>
+      <div class="foto-upload-label">Ketuk untuk pilih foto</div>`;
+    document.getElementById("btnHapusFoto").style.display = "none";
+  }
+
+  function submitForm() {
+    const nama = document.getElementById("fnama").value.trim();
+    const kode = document.getElementById("fkode").value.trim();
+    const harga_beli = parseInt(document.getElementById("fharga_beli").value) || 0;
+    const harga_jual = parseInt(document.getElementById("fharga_jual").value) || 0;
+    const stok = parseInt(document.getElementById("fstok").value) || 0;
+    const kategori = document.getElementById("fkategori").value;
+
+    if (!nama) { showToast("⚠️ Nama barang wajib diisi!"); return; }
+    if (harga_jual <= 0) { showToast("⚠️ Harga jual harus lebih dari 0!"); return; }
+
+    const data = { kode_barcode: kode, nama_barang: nama, harga_beli, harga_jual, stok, foto: fotoBase64, kategori };
+
+    if (editId) {
+      BarangDB.update({ ...data, id_barang: editId });
+      showToast("✅ Barang berhasil diperbarui!");
+    } else {
+      BarangDB.insert(data);
+      showToast("✅ Barang berhasil ditambahkan!");
+    }
+
+    closeForm();
+    renderBarang();
+  }
+
+  // ===================== FOTO =====================
+  function piliGaleri() { document.getElementById("inputGaleri").click(); }
+  function bukaKamera() { document.getElementById("inputKamera").click(); }
+
+  async function handleFotoFile(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const base64 = await fileToBase64(file);
+    fotoBase64 = base64;
+    const prev = document.getElementById("fotoPreview");
+    prev.innerHTML = `<img src="${base64}" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0" />`;
+    document.getElementById("btnHapusFoto").style.display = "flex";
+    input.value = "";
+  }
+
+  function hapusFoto() {
+    fotoBase64 = null;
+    resetFotoPreview();
+  }
+
+  // ===================== FOTO VIEWER =====================
+  function viewFoto(src, e) {
+    e.stopPropagation();
+    document.getElementById("fotoViewerImg").src = src;
+    document.getElementById("fotoViewer").classList.add("show");
+  }
+  function closeFotoViewer() {
+    document.getElementById("fotoViewer").classList.remove("show");
+  }
+
+  // ===================== HAPUS =====================
+  function showConfirmDelete(id, nama, e) {
+    e.stopPropagation();
+    deleteId = id;
+    document.getElementById("confirmMsg").textContent = `"${nama}" akan dihapus permanen.`;
+    document.getElementById("confirmModal").classList.add("show");
+  }
+  function closeConfirm() {
+    deleteId = null;
+    document.getElementById("confirmModal").classList.remove("show");
+  }
+  function doDelete() {
+    if (!deleteId) return;
+    BarangDB.delete(deleteId);
+    closeConfirm();
+    renderBarang();
+    showToast("🗑️ Barang dihapus.");
+  }
+
+  // ===================== TOAST =====================
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    setTimeout(() => el.classList.remove("show"), 2500);
+  }
+
+  // ===================== INIT =====================
+  async function init() {
+    if (!Session.isLoggedIn()) { window.location.href = "login.html"; return; }
+    await initDatabase();
+    renderBarang();
+    document.getElementById("loadingScreen").style.display = "none";
+  }
+  init();
+</script>
+</body>
+</html>

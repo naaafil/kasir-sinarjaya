@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Sinar Jaya - Laporan</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1a3a5c" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #1a3a5c;
+      --primary-light: #2563a8;
+      --primary-dark: #0f2236;
+      --accent: #f0a500;
+      --accent-light: #ffd166;
+      --bg: #f0f4f8;
+      --card: #ffffff;
+      --text: #1a2533;
+      --text-muted: #6b7a8d;
+      --border: #dce4ee;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --shadow-card: 0 2px 12px rgba(26,58,92,0.08);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { font-family:'Plus Jakarta Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding-bottom:80px; }
+
+    /* HEADER */
+    .header {
+      background:linear-gradient(135deg,var(--primary-dark),var(--primary) 60%,var(--primary-light));
+      padding:16px 20px 20px;
+      position:sticky; top:0; z-index:50;
+    }
+    .header-top { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+    .btn-back {
+      width:36px; height:36px; border-radius:10px;
+      background:rgba(255,255,255,0.15); border:none;
+      color:#fff; font-size:16px; cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .header-title { color:#fff; font-size:17px; font-weight:800; flex:1; }
+
+    /* PERIOD TABS */
+    .period-tabs {
+      display:flex; gap:6px; margin-bottom:12px;
+    }
+    .period-tab {
+      flex:1; padding:8px 4px;
+      border-radius:10px; border:none;
+      font-family:inherit; font-size:12px; font-weight:700;
+      cursor:pointer; transition:all 0.2s;
+      background:rgba(255,255,255,0.15); color:rgba(255,255,255,0.7);
+    }
+    .period-tab.active { background:#fff; color:var(--primary); }
+
+    /* DATE FILTER */
+    .date-filter { display:flex; gap:8px; align-items:center; }
+    .date-input {
+      flex:1; background:rgba(255,255,255,0.15);
+      border:1px solid rgba(255,255,255,0.2);
+      border-radius:10px; padding:9px 12px;
+      color:#fff; font-family:inherit; font-size:12px; outline:none;
+      color-scheme:dark;
+    }
+    .date-sep { color:rgba(255,255,255,0.6); font-size:12px; font-weight:600; }
+    .btn-apply {
+      padding:9px 14px; border-radius:10px;
+      background:var(--accent); border:none;
+      color:var(--primary-dark); font-size:12px;
+      font-weight:800; cursor:pointer; font-family:inherit;
+    }
+
+    /* SECTION */
+    .section { padding:16px 20px 0; }
+    .section-title {
+      font-size:11px; font-weight:700; color:var(--text-muted);
+      text-transform:uppercase; letter-spacing:1px; margin-bottom:12px;
+    }
+
+    /* SUMMARY GRID */
+    .summary-grid {
+      display:grid; grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+    .summary-card {
+      background:var(--card); border-radius:var(--radius);
+      padding:16px; box-shadow:var(--shadow-card);
+      border:1px solid var(--border);
+      display:flex; flex-direction:column; gap:8px;
+    }
+    .summary-card .sc-top {
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .summary-card .sc-icon {
+      width:36px; height:36px; border-radius:10px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:15px;
+    }
+    .summary-card .sc-label {
+      font-size:10px; font-weight:700; color:var(--text-muted);
+      text-transform:uppercase; letter-spacing:0.5px;
+    }
+    .summary-card .sc-value {
+      font-size:16px; font-weight:800; color:var(--text);
+      line-height:1.2;
+    }
+    .summary-card .sc-sub {
+      font-size:10px; font-weight:500; color:var(--text-muted);
+    }
+    .sc-omset .sc-icon { background:#e3f2fd; color:#1565c0; }
+    .sc-profit .sc-icon { background:#e8f5e9; color:#2e7d32; }
+    .sc-modal .sc-icon { background:#fff8e1; color:#f57f17; }
+    .sc-trx .sc-icon { background:#f3e5f5; color:#6a1b9a; }
+
+    /* CHART CONTAINER */
+    .chart-card {
+      background:var(--card); border-radius:var(--radius);
+      box-shadow:var(--shadow-card); border:1px solid var(--border);
+      overflow:hidden;
+    }
+    .chart-header {
+      padding:14px 16px; border-bottom:1px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .chart-title { font-size:13px; font-weight:800; }
+    .chart-badge {
+      font-size:10px; font-weight:700;
+      background:var(--bg); color:var(--text-muted);
+      padding:4px 10px; border-radius:20px;
+    }
+    .chart-body { padding:16px; }
+    canvas { width:100% !important; }
+
+    /* KATEGORI LIST */
+    .kategori-list { display:flex; flex-direction:column; gap:10px; }
+    .kategori-item {
+      background:var(--card); border-radius:var(--radius-sm);
+      padding:14px; box-shadow:var(--shadow-card);
+      border:1px solid var(--border);
+    }
+    .kategori-top {
+      display:flex; align-items:center;
+      justify-content:space-between; margin-bottom:8px;
+    }
+    .kategori-nama { font-size:13px; font-weight:800; }
+    .kategori-omset { font-size:13px; font-weight:800; color:var(--primary-light); }
+    .kategori-bar-wrap {
+      height:6px; background:var(--bg);
+      border-radius:3px; overflow:hidden;
+    }
+    .kategori-bar {
+      height:100%; border-radius:3px;
+      background:linear-gradient(90deg,var(--primary),var(--primary-light));
+      transition:width 0.5s ease;
+    }
+    .kategori-meta {
+      display:flex; justify-content:space-between;
+      margin-top:6px;
+    }
+    .kategori-meta span { font-size:10px; color:var(--text-muted); font-weight:500; }
+
+    /* BARANG LARIS */
+    .laris-list { display:flex; flex-direction:column; gap:8px; }
+    .laris-item {
+      background:var(--card); border-radius:var(--radius-sm);
+      padding:12px 14px; box-shadow:var(--shadow-card);
+      border:1px solid var(--border);
+      display:flex; align-items:center; gap:12px;
+    }
+    .laris-rank {
+      width:28px; height:28px; border-radius:8px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:12px; font-weight:800; flex-shrink:0;
+    }
+    .rank-1 { background:var(--accent); color:var(--primary-dark); }
+    .rank-2 { background:#e0e0e0; color:#424242; }
+    .rank-3 { background:#ffe0b2; color:#e65100; }
+    .rank-other { background:var(--bg); color:var(--text-muted); }
+    .laris-info { flex:1; min-width:0; }
+    .laris-nama { font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .laris-kat { font-size:10px; color:var(--text-muted); font-weight:500; margin-top:2px; }
+    .laris-right { text-align:right; flex-shrink:0; }
+    .laris-qty { font-size:13px; font-weight:800; color:var(--primary); }
+    .laris-omset { font-size:10px; color:var(--text-muted); font-weight:500; margin-top:2px; }
+
+    /* EMPTY */
+    .empty-state {
+      text-align:center; padding:32px 20px;
+      color:var(--text-muted);
+      background:var(--card); border-radius:var(--radius);
+      border:1px solid var(--border);
+    }
+    .empty-state i { font-size:36px; opacity:0.3; margin-bottom:10px; display:block; }
+    .empty-state p { font-size:13px; font-weight:600; }
+
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position:fixed; bottom:0; left:0; right:0;
+      background:var(--card); border-top:1px solid var(--border);
+      display:flex; z-index:100;
+      box-shadow:0 -4px 20px rgba(26,58,92,0.08);
+    }
+    .nav-item {
+      flex:1; display:flex; flex-direction:column;
+      align-items:center; padding:10px 4px 8px;
+      cursor:pointer; color:var(--text-muted);
+      font-size:10px; font-weight:600; gap:3px; text-decoration:none;
+    }
+    .nav-item i { font-size:18px; }
+    .nav-item.active { color:var(--primary-light); }
+
+    /* TOAST */
+    .toast {
+      position:fixed; bottom:90px; left:50%;
+      transform:translateX(-50%) translateY(20px);
+      background:var(--primary-dark); color:#fff;
+      padding:10px 20px; border-radius:20px;
+      font-size:13px; font-weight:600;
+      opacity:0; transition:all 0.3s; z-index:9999;
+      white-space:nowrap; pointer-events:none;
+    }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+    /* LOADING */
+    .loading-screen {
+      position:fixed; inset:0; background:var(--primary-dark);
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center; z-index:9999; gap:16px;
+    }
+    .load-logo { width:64px; height:64px; background:var(--accent); border-radius:18px; display:flex; align-items:center; justify-content:center; font-size:28px; color:var(--primary-dark); font-weight:800; }
+    .loading-screen p { color:rgba(255,255,255,0.7); font-size:14px; font-weight:500; }
+    .spinner { width:32px; height:32px; border:3px solid rgba(255,255,255,0.2); border-top-color:var(--accent); border-radius:50%; animation:spin 0.8s linear infinite; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+  </style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div class="loading-screen" id="loadingScreen">
+  <div class="load-logo">SJ</div>
+  <p>Memuat laporan...</p>
+  <div class="spinner"></div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <button class="btn-back" onclick="window.location.href='index.html'">
+      <i class="fas fa-arrow-left"></i>
+    </button>
+    <div class="header-title">Laporan</div>
+  </div>
+
+  <!-- PERIOD TABS -->
+  <div class="period-tabs">
+    <button class="period-tab active" onclick="setPeriod('harian')">Harian</button>
+    <button class="period-tab" onclick="setPeriod('bulanan')">Bulanan</button>
+    <button class="period-tab" onclick="setPeriod('custom')">Custom</button>
+  </div>
+
+  <!-- DATE FILTER -->
+  <div class="date-filter" id="filterHarian">
+    <input class="date-input" type="date" id="tglHarian" onchange="loadLaporan()" />
+  </div>
+  <div class="date-filter" id="filterBulanan" style="display:none">
+    <input class="date-input" type="month" id="tglBulanan" onchange="loadLaporan()" />
+  </div>
+  <div class="date-filter" id="filterCustom" style="display:none">
+    <input class="date-input" type="date" id="tglMulai" />
+    <div class="date-sep">—</div>
+    <input class="date-input" type="date" id="tglAkhir" />
+    <button class="btn-apply" onclick="loadLaporan()">Tampil</button>
+  </div>
+</div>
+
+<!-- SUMMARY GRID -->
+<div class="section">
+  <div class="section-title">Ringkasan</div>
+  <div class="summary-grid">
+    <div class="summary-card sc-omset">
+      <div class="sc-top">
+        <div class="sc-label">Omset</div>
+        <div class="sc-icon"><i class="fas fa-money-bill-wave"></i></div>
+      </div>
+      <div class="sc-value" id="sumOmset">Rp 0</div>
+      <div class="sc-sub">Total pendapatan</div>
+    </div>
+    <div class="summary-card sc-profit">
+      <div class="sc-top">
+        <div class="sc-label">Profit</div>
+        <div class="sc-icon"><i class="fas fa-chart-line"></i></div>
+      </div>
+      <div class="sc-value" id="sumProfit">Rp 0</div>
+      <div class="sc-sub">Keuntungan bersih</div>
+    </div>
+    <div class="summary-card sc-modal">
+      <div class="sc-top">
+        <div class="sc-label">Modal</div>
+        <div class="sc-icon"><i class="fas fa-wallet"></i></div>
+      </div>
+      <div class="sc-value" id="sumModal">Rp 0</div>
+      <div class="sc-sub">Total modal keluar</div>
+    </div>
+    <div class="summary-card sc-trx">
+      <div class="sc-top">
+        <div class="sc-label">Transaksi</div>
+        <div class="sc-icon"><i class="fas fa-receipt"></i></div>
+      </div>
+      <div class="sc-value" id="sumTrx">0</div>
+      <div class="sc-sub">Transaksi sukses</div>
+    </div>
+  </div>
+</div>
+
+<!-- GRAFIK OMSET -->
+<div class="section">
+  <div class="section-title">Grafik Omset</div>
+  <div class="chart-card">
+    <div class="chart-header">
+      <div class="chart-title" id="chartTitle">Omset Harian</div>
+      <div class="chart-badge" id="chartBadge">Hari Ini</div>
+    </div>
+    <div class="chart-body">
+      <canvas id="omsetChart" height="200"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- KATEGORI -->
+<div class="section">
+  <div class="section-title">Penjualan per Kategori</div>
+  <div id="kategoriList"></div>
+</div>
+
+<!-- BARANG LARIS -->
+<div class="section" style="margin-bottom:8px">
+  <div class="section-title">Barang Paling Laris</div>
+  <div id="larislist"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <a class="nav-item" onclick="window.location.href='index.html'"><i class="fas fa-home"></i> Beranda</a>
+  <a class="nav-item" onclick="window.location.href='kasir.html'"><i class="fas fa-cash-register"></i> Kasir</a>
+  <a class="nav-item" onclick="window.location.href='riwayat.html'"><i class="fas fa-history"></i> Riwayat</a>
+  <a class="nav-item active"><i class="fas fa-chart-bar"></i> Laporan</a>
+</nav>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="db.js"></script>
+<script src="models.js"></script>
+<script>
+  let currentPeriod = "harian";
+  let omsetChartInstance = null;
+
+  // ===================== PERIOD =====================
+  function setPeriod(period) {
+    currentPeriod = period;
+    document.querySelectorAll(".period-tab").forEach((t, i) => {
+      t.classList.toggle("active", ["harian","bulanan","custom"][i] === period);
+    });
+    document.getElementById("filterHarian").style.display = period === "harian" ? "flex" : "none";
+    document.getElementById("filterBulanan").style.display = period === "bulanan" ? "flex" : "none";
+    document.getElementById("filterCustom").style.display = period === "custom" ? "flex" : "none";
+    loadLaporan();
+  }
+
+  // ===================== GET RANGE =====================
+  function getRange() {
+    if (currentPeriod === "harian") {
+      const d = document.getElementById("tglHarian").value || hariIni();
+      return { mulai: d, akhir: d, label: "Hari Ini" };
+    }
+    if (currentPeriod === "bulanan") {
+      const m = document.getElementById("tglBulanan").value || new Date().toISOString().slice(0,7);
+      const [y, mo] = m.split("-");
+      const lastDay = new Date(y, mo, 0).getDate();
+      return {
+        mulai: `${m}-01`,
+        akhir: `${m}-${String(lastDay).padStart(2,"0")}`,
+        label: new Date(y, mo-1).toLocaleDateString("id-ID",{month:"long",year:"numeric"})
+      };
+    }
+    // custom
+    const mulai = document.getElementById("tglMulai").value || hariIni();
+    const akhir = document.getElementById("tglAkhir").value || hariIni();
+    return { mulai, akhir, label: `${mulai} s/d ${akhir}` };
+  }
+
+  // ===================== LOAD LAPORAN =====================
+  function loadLaporan() {
+    const { mulai, akhir, label } = getRange();
+
+    // Summary
+    const summary = LaporanDB.getSummary(mulai, akhir);
+    const modal = LaporanDB.getModalTotal(mulai, akhir);
+    const profit = (summary?.total_omset || 0) - (modal?.total_modal || 0);
+
+    document.getElementById("sumOmset").textContent = formatRupiah(summary?.total_omset || 0);
+    document.getElementById("sumProfit").textContent = formatRupiah(profit);
+    document.getElementById("sumModal").textContent = formatRupiah(modal?.total_modal || 0);
+    document.getElementById("sumTrx").textContent = summary?.total_transaksi || 0;
+
+    // Chart
+    renderChart(mulai, akhir, label);
+
+    // Kategori
+    renderKategori(mulai, akhir);
+
+    // Laris
+    renderLaris(mulai, akhir);
+  }
+
+  // ===================== CHART =====================
+  function renderChart(mulai, akhir, label) {
+    document.getElementById("chartBadge").textContent = label;
+
+    // Generate date range
+    const dates = [];
+    const cur = new Date(mulai);
+    const end = new Date(akhir);
+    while (cur <= end) {
+      dates.push(cur.toISOString().split("T")[0]);
+      cur.setDate(cur.getDate() + 1);
+    }
+
+    // Omset per hari
+    const omsetPerHari = dates.map(d => {
+      const s = LaporanDB.getSummary(d, d);
+      return s?.total_omset || 0;
+    });
+
+    // Label
+    const chartLabels = dates.map(d => {
+      const dt = new Date(d);
+      if (dates.length <= 7) return dt.toLocaleDateString("id-ID",{day:"numeric",month:"short"});
+      if (dates.length <= 31) return dt.getDate().toString();
+      return dt.toLocaleDateString("id-ID",{day:"numeric",month:"short"});
+    });
+
+    const titleMap = { harian: "Omset Harian", bulanan: "Omset per Hari", custom: "Omset per Hari" };
+    document.getElementById("chartTitle").textContent = titleMap[currentPeriod];
+
+    if (omsetChartInstance) omsetChartInstance.destroy();
+
+    const ctx = document.getElementById("omsetChart").getContext("2d");
+    omsetChartInstance = new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: chartLabels,
+        datasets: [{
+          label: "Omset",
+          data: omsetPerHari,
+          backgroundColor: "rgba(37,99,168,0.2)",
+          borderColor: "#2563a8",
+          borderWidth: 2,
+          borderRadius: 6,
+          borderSkipped: false,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: ctx => formatRupiah(ctx.raw)
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { font: { size: 10, family: "'Plus Jakarta Sans'" }, color: "#6b7a8d" }
+          },
+          y: {
+            grid: { color: "#f0f4f8" },
+            ticks: {
+              font: { size: 10, family: "'Plus Jakarta Sans'" },
+              color: "#6b7a8d",
+              callback: v => {
+                if (v >= 1000000) return `${v/1000000}jt`;
+                if (v >= 1000) return `${v/1000}rb`;
+                return v;
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // ===================== KATEGORI =====================
+  function renderKategori(mulai, akhir) {
+    const list = LaporanDB.getPerKategori(mulai, akhir);
+    const el = document.getElementById("kategoriList");
+    if (list.length === 0) {
+      el.innerHTML = `<div class="empty-state"><i class="fas fa-tags"></i><p>Belum ada data penjualan</p></div>`;
+      return;
+    }
+    const maxOmset = Math.max(...list.map(k => k.total));
+    const colors = ["#1a3a5c","#2563a8","#10b981","#f0a500","#ef4444"];
+    el.innerHTML = `<div class="kategori-list">` + list.map((k, i) => {
+      const pct = maxOmset > 0 ? Math.round((k.total / maxOmset) * 100) : 0;
+      return `
+        <div class="kategori-item">
+          <div class="kategori-top">
+            <div class="kategori-nama">${k.kategori || 'Lainnya'}</div>
+            <div class="kategori-omset">${formatRupiah(k.total)}</div>
+          </div>
+          <div class="kategori-bar-wrap">
+            <div class="kategori-bar" style="width:${pct}%;background:${colors[i % colors.length]}"></div>
+          </div>
+          <div class="kategori-meta">
+            <span>${k.jumlah} item terjual</span>
+            <span>${pct}% dari tertinggi</span>
+          </div>
+        </div>`;
+    }).join("") + `</div>`;
+  }
+
+  // ===================== LARIS =====================
+  function renderLaris(mulai, akhir) {
+    const list = LaporanDB.getBarangLaris(mulai, akhir, 5);
+    const el = document.getElementById("larislist");
+    if (list.length === 0) {
+      el.innerHTML = `<div class="empty-state"><i class="fas fa-box-open"></i><p>Belum ada data penjualan</p></div>`;
+      return;
+    }
+    const rankClass = ["rank-1","rank-2","rank-3","rank-other","rank-other"];
+    el.innerHTML = `<div class="laris-list">` + list.map((b, i) => `
+      <div class="laris-item">
+        <div class="laris-rank ${rankClass[i]}">${i+1}</div>
+        <div class="laris-info">
+          <div class="laris-nama">${b.nama_barang}</div>
+          <div class="laris-kat">${b.kategori || '-'}</div>
+        </div>
+        <div class="laris-right">
+          <div class="laris-qty">${b.total_terjual} terjual</div>
+          <div class="laris-omset">${formatRupiah(b.total_omset)}</div>
+        </div>
+      </div>`).join("") + `</div>`;
+  }
+
+  // ===================== TOAST =====================
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    setTimeout(() => el.classList.remove("show"), 2500);
+  }
+
+  // ===================== INIT =====================
+  async function init() {
+    if (!Session.isLoggedIn()) { window.location.href = "login.html"; return; }
+    await initDatabase();
+
+    // Set default tanggal
+    const hari = hariIni();
+    const bulan = hari.slice(0,7);
+    document.getElementById("tglHarian").value = hari;
+    document.getElementById("tglBulanan").value = bulan;
+    document.getElementById("tglMulai").value = awalBulanIni();
+    document.getElementById("tglAkhir").value = hari;
+
+    loadLaporan();
+    document.getElementById("loadingScreen").style.display = "none";
+  }
+  init();
+</script>
+</body>
+</html>

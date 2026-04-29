@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Sinar Jaya - Kasir</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1a3a5c" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #1a3a5c;
+      --primary-light: #2563a8;
+      --primary-dark: #0f2236;
+      --accent: #f0a500;
+      --accent-light: #ffd166;
+      --bg: #f0f4f8;
+      --card: #ffffff;
+      --text: #1a2533;
+      --text-muted: #6b7a8d;
+      --border: #dce4ee;
+      --success: #10b981;
+      --danger: #ef4444;
+      --shadow-card: 0 2px 12px rgba(26,58,92,0.08);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { font-family:'Plus Jakarta Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding-bottom:140px; }
+
+    /* HEADER */
+    .header {
+      background:linear-gradient(135deg,var(--primary-dark),var(--primary) 60%,var(--primary-light));
+      padding:16px 20px 14px;
+      position:sticky; top:0; z-index:50;
+    }
+    .header-top { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+    .btn-back {
+      width:36px; height:36px; border-radius:10px;
+      background:rgba(255,255,255,0.15); border:none;
+      color:#fff; font-size:16px; cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .header-title { color:#fff; font-size:17px; font-weight:800; flex:1; }
+    .header-date { color:rgba(255,255,255,0.65); font-size:11px; font-weight:500; }
+    .search-box {
+      width:100%; background:rgba(255,255,255,0.15);
+      border:1px solid rgba(255,255,255,0.2);
+      border-radius:10px; padding:10px 14px;
+      color:#fff; font-family:inherit; font-size:13px; outline:none;
+    }
+    .search-box::placeholder { color:rgba(255,255,255,0.5); }
+
+    /* FILTER CHIPS */
+    .filter-chips {
+      display:flex; gap:8px; overflow-x:auto;
+      padding:12px 20px 0; scrollbar-width:none;
+    }
+    .filter-chips::-webkit-scrollbar { display:none; }
+    .chip {
+      padding:6px 14px; border-radius:20px;
+      border:1.5px solid var(--border);
+      background:var(--card); color:var(--text-muted);
+      font-size:11px; font-weight:700; cursor:pointer;
+      white-space:nowrap; font-family:inherit;
+    }
+    .chip.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+
+    /* KATALOG GRID */
+    .katalog-grid {
+      display:grid; grid-template-columns:repeat(2,1fr);
+      gap:12px; padding:14px 20px;
+    }
+    .katalog-card {
+      background:var(--card); border-radius:var(--radius);
+      overflow:hidden; box-shadow:var(--shadow-card);
+      border:2px solid var(--border);
+      cursor:pointer; transition:all 0.15s;
+      position:relative; user-select:none;
+    }
+    .katalog-card:active { transform:scale(0.96); }
+    .katalog-card.in-cart { border-color:var(--primary-light); }
+    .katalog-foto {
+      width:100%; aspect-ratio:1/1; object-fit:cover; display:block;
+    }
+    .katalog-foto-placeholder {
+      width:100%; aspect-ratio:1/1;
+      background:linear-gradient(135deg,#e3f2fd,#bbdefb);
+      display:flex; align-items:center; justify-content:center;
+      font-size:32px; color:#90caf9;
+    }
+    .katalog-info { padding:10px; }
+    .katalog-nama { font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:2px; }
+    .katalog-harga { font-size:13px; font-weight:800; color:var(--primary-light); }
+    .katalog-stok { font-size:10px; color:var(--text-muted); font-weight:500; margin-top:2px; }
+    .katalog-kat {
+      position:absolute; top:8px; left:8px;
+      background:rgba(26,58,92,0.85); color:#fff;
+      font-size:9px; font-weight:700; padding:3px 8px; border-radius:20px;
+    }
+    /* Badge jumlah di keranjang */
+    .cart-badge {
+      position:absolute; top:8px; right:8px;
+      background:var(--accent); color:var(--primary-dark);
+      font-size:11px; font-weight:800;
+      width:24px; height:24px; border-radius:50%;
+      display:none; align-items:center; justify-content:center;
+    }
+    .katalog-card.in-cart .cart-badge { display:flex; }
+    /* Stok habis */
+    .katalog-card.habis { opacity:0.55; pointer-events:none; }
+    .habis-label {
+      position:absolute; inset:0;
+      background:rgba(0,0,0,0.4);
+      display:flex; align-items:center; justify-content:center;
+      color:#fff; font-size:12px; font-weight:800; letter-spacing:1px;
+    }
+
+    /* EMPTY */
+    .empty-state { text-align:center; padding:48px 20px; color:var(--text-muted); grid-column:1/-1; }
+    .empty-state i { font-size:48px; opacity:0.3; margin-bottom:12px; display:block; }
+    .empty-state p { font-size:14px; font-weight:600; }
+
+    /* BOTTOM CART BAR */
+    .cart-bar {
+      position:fixed; bottom:65px; left:0; right:0;
+      padding:0 16px 8px; z-index:99;
+      transition:transform 0.3s;
+    }
+    .cart-bar.hidden { transform:translateY(200%); }
+    .cart-btn {
+      width:100%; padding:14px 20px;
+      background:var(--primary);
+      border:none; border-radius:var(--radius);
+      display:flex; align-items:center; justify-content:space-between;
+      cursor:pointer; box-shadow:0 4px 20px rgba(26,58,92,0.3);
+      font-family:inherit;
+    }
+    .cart-btn-left { display:flex; align-items:center; gap:10px; }
+    .cart-count-badge {
+      background:var(--accent); color:var(--primary-dark);
+      font-size:12px; font-weight:800;
+      padding:4px 10px; border-radius:20px;
+    }
+    .cart-btn-label { color:#fff; font-size:14px; font-weight:700; }
+    .cart-btn-total { color:var(--accent-light); font-size:15px; font-weight:800; }
+
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position:fixed; bottom:0; left:0; right:0;
+      background:var(--card); border-top:1px solid var(--border);
+      display:flex; padding-bottom:env(safe-area-inset-bottom,0px);
+      z-index:100; box-shadow:0 -4px 20px rgba(26,58,92,0.08);
+    }
+    .nav-item {
+      flex:1; display:flex; flex-direction:column;
+      align-items:center; padding:10px 4px 8px;
+      cursor:pointer; color:var(--text-muted);
+      font-size:10px; font-weight:600; gap:3px; text-decoration:none;
+    }
+    .nav-item i { font-size:18px; }
+    .nav-item.active { color:var(--primary-light); }
+
+    /* ===== OVERLAY & SHEET ===== */
+    .overlay {
+      position:fixed; inset:0; background:rgba(0,0,0,0.55);
+      z-index:200; display:none; align-items:flex-end; justify-content:center;
+    }
+    .overlay.show { display:flex; }
+    .modal-sheet {
+      background:var(--card); border-radius:20px 20px 0 0;
+      width:100%; max-width:480px; max-height:90vh;
+      overflow-y:auto; animation:slideUp 0.3s ease;
+      padding-bottom:env(safe-area-inset-bottom,20px);
+    }
+    @keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+    .modal-handle { width:40px; height:4px; background:var(--border); border-radius:2px; margin:12px auto 0; }
+    .modal-header {
+      padding:16px 20px; border-bottom:1px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between;
+      position:sticky; top:0; background:var(--card); z-index:2;
+    }
+    .modal-title { font-size:16px; font-weight:800; }
+    .btn-close {
+      width:32px; height:32px; border-radius:8px;
+      background:var(--bg); border:none; cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+      color:var(--text-muted); font-size:14px;
+    }
+    .modal-body { padding:16px 20px; }
+
+    /* KERANJANG LIST */
+    .keranjang-item {
+      display:flex; align-items:center; gap:12px;
+      padding:12px 0; border-bottom:1px solid var(--border);
+    }
+    .keranjang-item:last-child { border-bottom:none; }
+    .keranjang-foto {
+      width:48px; height:48px; border-radius:10px;
+      object-fit:cover; background:var(--bg); flex-shrink:0;
+    }
+    .keranjang-foto-placeholder {
+      width:48px; height:48px; border-radius:10px;
+      background:linear-gradient(135deg,#e3f2fd,#bbdefb);
+      display:flex; align-items:center; justify-content:center;
+      font-size:18px; color:#90caf9; flex-shrink:0;
+    }
+    .keranjang-info { flex:1; min-width:0; }
+    .keranjang-nama { font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .keranjang-harga { font-size:11px; color:var(--text-muted); font-weight:500; }
+    .keranjang-subtotal { font-size:13px; font-weight:800; color:var(--primary-light); white-space:nowrap; }
+    .qty-control { display:flex; align-items:center; gap:6px; }
+    .qty-btn {
+      width:28px; height:28px; border-radius:8px; border:none;
+      display:flex; align-items:center; justify-content:center;
+      font-size:14px; font-weight:800; cursor:pointer;
+    }
+    .qty-btn.minus { background:var(--bg); color:var(--danger); }
+    .qty-btn.plus { background:var(--primary); color:#fff; }
+    .qty-num { font-size:14px; font-weight:800; min-width:20px; text-align:center; }
+
+    /* TOTAL KERANJANG */
+    .keranjang-total {
+      margin-top:16px; padding:14px;
+      background:var(--bg); border-radius:var(--radius-sm);
+    }
+    .keranjang-total-row {
+      display:flex; justify-content:space-between; align-items:center;
+    }
+    .keranjang-total-row span { font-size:13px; color:var(--text-muted); font-weight:600; }
+    .keranjang-total-row strong { font-size:18px; font-weight:800; color:var(--primary); }
+    .btn-bayar {
+      width:100%; padding:14px; margin-top:14px;
+      background:var(--success); color:#fff;
+      border:none; border-radius:var(--radius-sm);
+      font-family:inherit; font-size:15px; font-weight:800;
+      cursor:pointer; display:flex; align-items:center;
+      justify-content:center; gap:8px;
+    }
+    .btn-bayar:active { opacity:0.85; }
+
+    /* MODAL PEMBAYARAN */
+    .pembayaran-info {
+      background:var(--bg); border-radius:var(--radius-sm);
+      padding:14px; margin-bottom:16px;
+    }
+    .pembayaran-info-row {
+      display:flex; justify-content:space-between;
+      margin-bottom:8px;
+    }
+    .pembayaran-info-row:last-child { margin-bottom:0; }
+    .pembayaran-info-row span { font-size:12px; color:var(--text-muted); font-weight:600; }
+    .pembayaran-info-row strong { font-size:13px; font-weight:800; }
+    .pembayaran-info-row.total span { font-size:14px; color:var(--text); }
+    .pembayaran-info-row.total strong { font-size:20px; color:var(--primary); }
+
+    .form-group { display:flex; flex-direction:column; gap:6px; margin-bottom:14px; }
+    .form-label { font-size:12px; font-weight:700; color:var(--text-muted); }
+    .form-input {
+      padding:12px 14px; border:1.5px solid var(--border);
+      border-radius:var(--radius-sm); font-family:inherit;
+      font-size:16px; color:var(--text); outline:none; background:#fff;
+    }
+    .form-input:focus { border-color:var(--primary-light); }
+    .kembalian-box {
+      background:#e8f5e9; border-radius:var(--radius-sm);
+      padding:14px; margin-bottom:16px;
+      display:flex; justify-content:space-between; align-items:center;
+    }
+    .kembalian-box span { font-size:13px; color:#2e7d32; font-weight:700; }
+    .kembalian-box strong { font-size:20px; color:#2e7d32; font-weight:800; }
+    .kembalian-box.kurang { background:#fce4ec; }
+    .kembalian-box.kurang span, .kembalian-box.kurang strong { color:#c62828; }
+    .btn-submit {
+      width:100%; padding:14px; background:var(--primary);
+      color:#fff; border:none; border-radius:var(--radius-sm);
+      font-family:inherit; font-size:15px; font-weight:800; cursor:pointer;
+    }
+    .btn-submit:disabled { opacity:0.5; cursor:not-allowed; }
+
+    /* STRUK SUKSES */
+    .struk-overlay {
+      position:fixed; inset:0; background:rgba(0,0,0,0.7);
+      z-index:500; display:none;
+      align-items:center; justify-content:center; padding:20px;
+    }
+    .struk-overlay.show { display:flex; }
+    .struk-box {
+      background:#fff; border-radius:var(--radius);
+      width:100%; max-width:360px;
+      max-height:85vh; overflow-y:auto;
+      animation:popIn 0.3s ease;
+    }
+    @keyframes popIn { from{transform:scale(0.9);opacity:0} to{transform:scale(1);opacity:1} }
+    .struk-header {
+      background:var(--success); padding:20px;
+      text-align:center; border-radius:var(--radius) var(--radius) 0 0;
+    }
+    .struk-header i { font-size:36px; color:#fff; display:block; margin-bottom:8px; }
+    .struk-header h3 { color:#fff; font-size:18px; font-weight:800; }
+    .struk-header p { color:rgba(255,255,255,0.8); font-size:12px; margin-top:4px; }
+    .struk-body { padding:20px; }
+    .struk-toko { text-align:center; margin-bottom:16px; padding-bottom:16px; border-bottom:2px dashed var(--border); }
+    .struk-toko h4 { font-size:16px; font-weight:800; }
+    .struk-toko p { font-size:11px; color:var(--text-muted); }
+    .struk-row { display:flex; justify-content:space-between; margin-bottom:6px; }
+    .struk-row span { font-size:12px; color:var(--text-muted); }
+    .struk-row strong { font-size:12px; font-weight:700; }
+    .struk-items { margin:12px 0; padding:12px 0; border-top:1px dashed var(--border); border-bottom:1px dashed var(--border); }
+    .struk-item { display:flex; justify-content:space-between; margin-bottom:4px; }
+    .struk-item span { font-size:12px; }
+    .struk-item strong { font-size:12px; font-weight:700; }
+    .struk-total { padding:12px 0; border-bottom:2px dashed var(--border); margin-bottom:12px; }
+    .struk-total .struk-row strong { font-size:14px; color:var(--primary); }
+    .btn-selesai {
+      width:100%; padding:14px; background:var(--primary);
+      color:#fff; border:none; border-radius:var(--radius-sm);
+      font-family:inherit; font-size:15px; font-weight:800; cursor:pointer;
+      margin-top:4px;
+    }
+
+    /* LOADING */
+    .loading-screen {
+      position:fixed; inset:0; background:var(--primary-dark);
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center; z-index:9999; gap:16px;
+    }
+    .load-logo { width:64px; height:64px; background:var(--accent); border-radius:18px; display:flex; align-items:center; justify-content:center; font-size:28px; color:var(--primary-dark); font-weight:800; }
+    .loading-screen p { color:rgba(255,255,255,0.7); font-size:14px; font-weight:500; }
+    .spinner { width:32px; height:32px; border:3px solid rgba(255,255,255,0.2); border-top-color:var(--accent); border-radius:50%; animation:spin 0.8s linear infinite; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+
+    /* TOAST */
+    .toast {
+      position:fixed; bottom:140px; left:50%;
+      transform:translateX(-50%) translateY(20px);
+      background:var(--primary-dark); color:#fff;
+      padding:10px 20px; border-radius:20px;
+      font-size:13px; font-weight:600;
+      opacity:0; transition:all 0.3s; z-index:9999;
+      white-space:nowrap; pointer-events:none;
+    }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div class="loading-screen" id="loadingScreen">
+  <div class="load-logo">SJ</div>
+  <p>Memuat kasir...</p>
+  <div class="spinner"></div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <button class="btn-back" onclick="window.location.href='index.html'">
+      <i class="fas fa-arrow-left"></i>
+    </button>
+    <div class="header-title">Kasir</div>
+    <div class="header-date" id="headerDate"></div>
+  </div>
+  <input class="search-box" type="search" placeholder="🔍  Cari nama atau kode barang..." id="searchInput" oninput="handleSearch()" />
+</div>
+
+<!-- FILTER -->
+<div class="filter-chips" id="filterChips">
+  <button class="chip active" onclick="setFilter('')">Semua</button>
+  <button class="chip" onclick="setFilter('Print')">Print</button>
+  <button class="chip" onclick="setFilter('Fotokopi')">Fotokopi</button>
+  <button class="chip" onclick="setFilter('BRI')">BRI</button>
+  <button class="chip" onclick="setFilter('Jajan')">Jajan</button>
+  <button class="chip" onclick="setFilter('Lainnya')">Lainnya</button>
+</div>
+
+<!-- KATALOG -->
+<div class="katalog-grid" id="katalogGrid"></div>
+
+<!-- CART BAR -->
+<div class="cart-bar hidden" id="cartBar">
+  <button class="cart-btn" onclick="openKeranjang()">
+    <div class="cart-btn-left">
+      <div class="cart-count-badge" id="cartCount">0</div>
+      <div class="cart-btn-label">Lihat Keranjang</div>
+    </div>
+    <div class="cart-btn-total" id="cartTotal">Rp 0</div>
+  </button>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <a class="nav-item" onclick="window.location.href='index.html'"><i class="fas fa-home"></i> Beranda</a>
+  <a class="nav-item active"><i class="fas fa-cash-register"></i> Kasir</a>
+  <a class="nav-item" onclick="window.location.href='riwayat.html'"><i class="fas fa-history"></i> Riwayat</a>
+  <a class="nav-item" onclick="window.location.href='laporan.html'"><i class="fas fa-chart-bar"></i> Laporan</a>
+</nav>
+
+<!-- ===== MODAL KERANJANG ===== -->
+<div class="overlay" id="keranjangOverlay">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">🛒 Keranjang</div>
+      <button class="btn-close" onclick="closeKeranjang()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div id="keranjangList"></div>
+      <div class="keranjang-total">
+        <div class="keranjang-total-row">
+          <span>Total Pembayaran</span>
+          <strong id="keranjangTotal">Rp 0</strong>
+        </div>
+      </div>
+      <button class="btn-bayar" onclick="openPembayaran()">
+        <i class="fas fa-money-bill-wave"></i> Bayar Sekarang
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL PEMBAYARAN ===== -->
+<div class="overlay" id="pembayaranOverlay">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">💳 Pembayaran</div>
+      <button class="btn-close" onclick="closePembayaran()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="pembayaran-info">
+        <div class="pembayaran-info-row">
+          <span>Total Item</span>
+          <strong id="pTotalItem">0 item</strong>
+        </div>
+        <div class="pembayaran-info-row total">
+          <span>Total Harga</span>
+          <strong id="pTotalHarga">Rp 0</strong>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="form-label">Jumlah Bayar (Rp)</div>
+        <input class="form-input" type="number" id="inputBayar" placeholder="0" oninput="hitungKembalian()" />
+      </div>
+      <div class="kembalian-box" id="kembalianBox">
+        <span>Kembalian</span>
+        <strong id="kembalianVal">Rp 0</strong>
+      </div>
+      <button class="btn-submit" id="btnProses" onclick="prosesTransaksi()" disabled>
+        <i class="fas fa-check-circle"></i> Proses Transaksi
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== STRUK SUKSES ===== -->
+<div class="struk-overlay" id="strukOverlay">
+  <div class="struk-box">
+    <div class="struk-header">
+      <i class="fas fa-check-circle"></i>
+      <h3>Transaksi Berhasil!</h3>
+      <p id="strukNomor">-</p>
+    </div>
+    <div class="struk-body">
+      <div class="struk-toko">
+        <h4 id="strukNamaToko">Sinar Jaya</h4>
+        <p id="strukAlamat"></p>
+      </div>
+      <div class="struk-row">
+        <span>Tanggal</span>
+        <strong id="strukTanggal">-</strong>
+      </div>
+      <div class="struk-row">
+        <span>Kasir</span>
+        <strong id="strukKasir">-</strong>
+      </div>
+      <div class="struk-items" id="strukItems"></div>
+      <div class="struk-total">
+        <div class="struk-row">
+          <span>Total</span>
+          <strong id="strukTotal">-</strong>
+        </div>
+        <div class="struk-row">
+          <span>Bayar</span>
+          <strong id="strukBayar">-</strong>
+        </div>
+        <div class="struk-row">
+          <span>Kembalian</span>
+          <strong id="strukKembalian">-</strong>
+        </div>
+      </div>
+      <p style="text-align:center;font-size:11px;color:var(--text-muted);margin-bottom:12px;">Terima kasih telah berbelanja! 🙏</p>
+      <button class="btn-selesai" onclick="selesaiTransaksi()">Transaksi Baru</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="db.js"></script>
+<script src="models.js"></script>
+<script>
+  let keranjang = new KeranjangModel();
+  let currentFilter = "";
+  let currentSearch = "";
+  let lastTrxData = null;
+
+  // ===================== DATE =====================
+  function setDate() {
+    const now = new Date();
+    document.getElementById("headerDate").textContent = now.toLocaleDateString("id-ID", {
+      weekday:"short", day:"numeric", month:"short", year:"numeric"
+    });
+  }
+
+  // ===================== KATALOG =====================
+  function renderKatalog() {
+    const list = BarangDB.getAll(currentSearch, currentFilter);
+    const grid = document.getElementById("katalogGrid");
+
+    if (list.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state">
+          <i class="fas fa-box-open"></i>
+          <p>Barang tidak ditemukan</p>
+        </div>`;
+      return;
+    }
+
+    grid.innerHTML = list.map(b => {
+      const cartItem = keranjang.items.find(i => i.barang.id_barang === b.id_barang);
+      const qty = cartItem ? cartItem.jumlah : 0;
+      const inCart = qty > 0;
+      const habis = b.stok <= 0;
+
+      const foto = b.foto
+        ? `<img class="katalog-foto" src="${b.foto}" alt="${b.nama_barang}" />`
+        : `<div class="katalog-foto-placeholder"><i class="fas fa-box"></i></div>`;
+
+      return `
+        <div class="katalog-card ${inCart ? 'in-cart' : ''} ${habis ? 'habis' : ''}"
+             onclick="tambahKeKeranjang(${b.id_barang})" id="kcard-${b.id_barang}">
+          ${foto}
+          <div class="katalog-kat">${b.kategori}</div>
+          <div class="cart-badge" id="badge-${b.id_barang}">${qty || ''}</div>
+          ${habis ? '<div class="habis-label">HABIS</div>' : ''}
+          <div class="katalog-info">
+            <div class="katalog-nama">${b.nama_barang}</div>
+            <div class="katalog-harga">${formatRupiah(b.harga_jual)}</div>
+            <div class="katalog-stok">Stok: ${b.stok}</div>
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  function updateKardBadge(id_barang) {
+    const item = keranjang.items.find(i => i.barang.id_barang === id_barang);
+    const card = document.getElementById(`kcard-${id_barang}`);
+    const badge = document.getElementById(`badge-${id_barang}`);
+    if (!card || !badge) return;
+    if (item && item.jumlah > 0) {
+      badge.textContent = item.jumlah;
+      card.classList.add("in-cart");
+    } else {
+      badge.textContent = "";
+      card.classList.remove("in-cart");
+    }
+  }
+
+  // ===================== FILTER & SEARCH =====================
+  function setFilter(kat) {
+    currentFilter = kat;
+    document.querySelectorAll(".chip").forEach(c => {
+      c.classList.toggle("active", c.textContent === (kat || "Semua"));
+    });
+    renderKatalog();
+  }
+
+  function handleSearch() {
+    currentSearch = document.getElementById("searchInput").value.trim();
+    renderKatalog();
+  }
+
+  // ===================== KERANJANG =====================
+  function tambahKeKeranjang(id_barang) {
+    const b = BarangDB.getById(id_barang);
+    if (!b || b.stok <= 0) { showToast("⚠️ Stok habis!"); return; }
+
+    const existing = keranjang.items.find(i => i.barang.id_barang === id_barang);
+    if (existing && existing.jumlah >= b.stok) {
+      showToast("⚠️ Stok tidak mencukupi!"); return;
+    }
+
+    keranjang.tambah(new BarangModel(b));
+    updateKardBadge(id_barang);
+    updateCartBar();
+  }
+
+  function kurangiKeranjang(id_barang) {
+    keranjang.kurangi(id_barang);
+    updateKardBadge(id_barang);
+    updateCartBar();
+    renderKeranjangList();
+    if (keranjang.isEmpty) closeKeranjang();
+  }
+
+  function tambahDariKeranjang(id_barang) {
+    const b = BarangDB.getById(id_barang);
+    const existing = keranjang.items.find(i => i.barang.id_barang === id_barang);
+    if (existing && existing.jumlah >= b.stok) {
+      showToast("⚠️ Stok tidak mencukupi!"); return;
+    }
+    keranjang.tambah(new BarangModel(b));
+    updateKardBadge(id_barang);
+    updateCartBar();
+    renderKeranjangList();
+  }
+
+  function updateCartBar() {
+    const bar = document.getElementById("cartBar");
+    if (keranjang.isEmpty) {
+      bar.classList.add("hidden");
+      return;
+    }
+    bar.classList.remove("hidden");
+    document.getElementById("cartCount").textContent = keranjang.totalItem;
+    document.getElementById("cartTotal").textContent = keranjang.totalHargaFormatted;
+  }
+
+  function renderKeranjangList() {
+    const el = document.getElementById("keranjangList");
+    document.getElementById("keranjangTotal").textContent = keranjang.totalHargaFormatted;
+
+    if (keranjang.isEmpty) { el.innerHTML = ""; return; }
+
+    el.innerHTML = keranjang.items.map(item => {
+      const b = item.barang;
+      const foto = b.foto
+        ? `<img class="keranjang-foto" src="${b.foto}" />`
+        : `<div class="keranjang-foto-placeholder"><i class="fas fa-box"></i></div>`;
+      return `
+        <div class="keranjang-item">
+          ${foto}
+          <div class="keranjang-info">
+            <div class="keranjang-nama">${b.nama_barang}</div>
+            <div class="keranjang-harga">${formatRupiah(b.harga_jual)} / item</div>
+            <div class="qty-control" style="margin-top:6px">
+              <button class="qty-btn minus" onclick="kurangiKeranjang(${b.id_barang})">
+                <i class="fas fa-${item.jumlah === 1 ? 'trash' : 'minus'}"></i>
+              </button>
+              <span class="qty-num">${item.jumlah}</span>
+              <button class="qty-btn plus" onclick="tambahDariKeranjang(${b.id_barang})">
+                <i class="fas fa-plus"></i>
+              </button>
+            </div>
+          </div>
+          <div class="keranjang-subtotal">${formatRupiah(b.harga_jual * item.jumlah)}</div>
+        </div>`;
+    }).join("");
+  }
+
+  function openKeranjang() {
+    renderKeranjangList();
+    document.getElementById("keranjangOverlay").classList.add("show");
+  }
+  function closeKeranjang() {
+    document.getElementById("keranjangOverlay").classList.remove("show");
+  }
+
+  // ===================== PEMBAYARAN =====================
+  function openPembayaran() {
+    closeKeranjang();
+    document.getElementById("pTotalItem").textContent = `${keranjang.totalItem} item`;
+    document.getElementById("pTotalHarga").textContent = keranjang.totalHargaFormatted;
+    const inputBayar = document.getElementById("inputBayar");
+    inputBayar.value = keranjang.totalHarga;
+    hitungKembalian();
+    document.getElementById("pembayaranOverlay").classList.add("show");
+    setTimeout(() => inputBayar.focus(), 300);
+  }
+  function closePembayaran() {
+    document.getElementById("pembayaranOverlay").classList.remove("show");
+  }
+
+  function hitungKembalian() {
+    const bayar = parseInt(document.getElementById("inputBayar").value) || 0;
+    const total = keranjang.totalHarga;
+    const kembalian = bayar - total;
+    const box = document.getElementById("kembalianBox");
+    const val = document.getElementById("kembalianVal");
+    const btn = document.getElementById("btnProses");
+
+    if (bayar < total) {
+      box.className = "kembalian-box kurang";
+      val.textContent = `Kurang ${formatRupiah(Math.abs(kembalian))}`;
+      btn.disabled = true;
+    } else {
+      box.className = "kembalian-box";
+      val.textContent = formatRupiah(kembalian);
+      btn.disabled = false;
+    }
+  }
+
+  // ===================== PROSES TRANSAKSI =====================
+  function prosesTransaksi() {
+    const user = Session.get();
+    if (!user) { showToast("⚠️ Sesi habis, silakan login ulang."); return; }
+
+    const bayar = parseInt(document.getElementById("inputBayar").value) || 0;
+    const total = keranjang.totalHarga;
+    const kembalian = bayar - total;
+
+    // Simpan transaksi
+    const id_trx = TransaksiDB.insert({
+      id_kasir: user.id_user,
+      total_harga: total,
+      bayar,
+      kembalian,
+    });
+
+    // Simpan detail & kurangi stok
+    const details = keranjang.toDetailList(id_trx);
+    details.forEach(d => {
+      DetailTransaksiDB.insert(d);
+      BarangDB.updateStok(d.id_barang, d.jumlah);
+    });
+
+    // Data untuk struk
+    const toko = TokoDB.get();
+    lastTrxData = {
+      nomor: TransaksiDB.getById(id_trx)?.nomor_transaksi || "-",
+      namaToko: toko?.nama_toko || "Sinar Jaya",
+      alamat: toko?.alamat || "",
+      kasir: user.nama_user,
+      total, bayar, kembalian,
+      items: keranjang.items.map(i => ({
+        nama: i.barang.nama_barang,
+        qty: i.jumlah,
+        harga: i.barang.harga_jual,
+        subtotal: i.barang.harga_jual * i.jumlah,
+      })),
+    };
+
+    closePembayaran();
+    showStruk();
+  }
+
+  // ===================== STRUK =====================
+  function showStruk() {
+    const d = lastTrxData;
+    document.getElementById("strukNomor").textContent = d.nomor;
+    document.getElementById("strukNamaToko").textContent = d.namaToko;
+    document.getElementById("strukAlamat").textContent = d.alamat;
+    document.getElementById("strukTanggal").textContent = new Date().toLocaleString("id-ID");
+    document.getElementById("strukKasir").textContent = d.kasir;
+    document.getElementById("strukTotal").textContent = formatRupiah(d.total);
+    document.getElementById("strukBayar").textContent = formatRupiah(d.bayar);
+    document.getElementById("strukKembalian").textContent = formatRupiah(d.kembalian);
+    document.getElementById("strukItems").innerHTML = d.items.map(i =>
+      `<div class="struk-item">
+        <span>${i.nama} x${i.qty}</span>
+        <strong>${formatRupiah(i.subtotal)}</strong>
+      </div>`
+    ).join("");
+    document.getElementById("strukOverlay").classList.add("show");
+  }
+
+  function selesaiTransaksi() {
+    keranjang.kosongkan();
+    document.getElementById("strukOverlay").classList.remove("show");
+    updateCartBar();
+    renderKatalog();
+    showToast("✅ Transaksi selesai!");
+  }
+
+  // ===================== TOAST =====================
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    setTimeout(() => el.classList.remove("show"), 2500);
+  }
+
+  // ===================== INIT =====================
+  async function init() {
+    if (!Session.isLoggedIn()) { window.location.href = "login.html"; return; }
+    await initDatabase();
+    setDate();
+    renderKatalog();
+    document.getElementById("loadingScreen").style.display = "none";
+  }
+  init();
+</script>
+</body>
+</html>

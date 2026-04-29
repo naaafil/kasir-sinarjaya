@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Sinar Jaya - Riwayat Transaksi</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1a3a5c" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #1a3a5c;
+      --primary-light: #2563a8;
+      --primary-dark: #0f2236;
+      --accent: #f0a500;
+      --accent-light: #ffd166;
+      --bg: #f0f4f8;
+      --card: #ffffff;
+      --text: #1a2533;
+      --text-muted: #6b7a8d;
+      --border: #dce4ee;
+      --success: #10b981;
+      --danger: #ef4444;
+      --shadow-card: 0 2px 12px rgba(26,58,92,0.08);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { font-family:'Plus Jakarta Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding-bottom:80px; }
+
+    /* HEADER */
+    .header {
+      background:linear-gradient(135deg,var(--primary-dark),var(--primary) 60%,var(--primary-light));
+      padding:16px 20px 14px;
+      position:sticky; top:0; z-index:50;
+    }
+    .header-top { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+    .btn-back {
+      width:36px; height:36px; border-radius:10px;
+      background:rgba(255,255,255,0.15); border:none;
+      color:#fff; font-size:16px; cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .header-title { color:#fff; font-size:17px; font-weight:800; flex:1; }
+
+    /* FILTER TANGGAL */
+    .filter-row {
+      display:flex; gap:8px; align-items:center;
+    }
+    .date-input {
+      flex:1; background:rgba(255,255,255,0.15);
+      border:1px solid rgba(255,255,255,0.2);
+      border-radius:10px; padding:9px 12px;
+      color:#fff; font-family:inherit; font-size:12px; outline:none;
+      color-scheme: dark;
+    }
+    .date-sep { color:rgba(255,255,255,0.6); font-size:12px; font-weight:600; }
+    .btn-filter {
+      padding:9px 14px; border-radius:10px;
+      background:var(--accent); border:none;
+      color:var(--primary-dark); font-size:12px;
+      font-weight:800; cursor:pointer; font-family:inherit;
+      white-space:nowrap;
+    }
+
+    /* FILTER STATUS CHIPS */
+    .filter-chips {
+      display:flex; gap:8px; padding:12px 20px 0;
+      overflow-x:auto; scrollbar-width:none;
+    }
+    .filter-chips::-webkit-scrollbar { display:none; }
+    .chip {
+      padding:6px 14px; border-radius:20px;
+      border:1.5px solid var(--border);
+      background:var(--card); color:var(--text-muted);
+      font-size:11px; font-weight:700; cursor:pointer;
+      white-space:nowrap; font-family:inherit;
+    }
+    .chip.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+
+    /* SUMMARY BAR */
+    .summary-bar {
+      display:flex; gap:10px; padding:14px 20px 0;
+    }
+    .summary-card {
+      flex:1; background:var(--card);
+      border-radius:var(--radius-sm); padding:12px;
+      box-shadow:var(--shadow-card); border:1px solid var(--border);
+      text-align:center;
+    }
+    .summary-card .sv { font-size:14px; font-weight:800; color:var(--primary); }
+    .summary-card .sl { font-size:10px; color:var(--text-muted); font-weight:500; margin-top:2px; }
+
+    /* LIST */
+    .trx-list { padding:14px 20px; display:flex; flex-direction:column; gap:10px; }
+
+    .trx-item {
+      background:var(--card); border-radius:var(--radius);
+      padding:14px; box-shadow:var(--shadow-card);
+      border:1px solid var(--border);
+      display:flex; align-items:center; gap:12px;
+      cursor:pointer; transition:transform 0.15s;
+    }
+    .trx-item:active { transform:scale(0.98); }
+    .trx-dot {
+      width:42px; height:42px; border-radius:12px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:16px; flex-shrink:0;
+    }
+    .trx-dot.sukses { background:#e8f5e9; color:#2e7d32; }
+    .trx-dot.batal { background:#fce4ec; color:#c62828; }
+    .trx-info { flex:1; min-width:0; }
+    .trx-nomor { font-size:13px; font-weight:800; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .trx-meta { font-size:11px; color:var(--text-muted); font-weight:500; margin-top:2px; }
+    .trx-right { display:flex; flex-direction:column; align-items:flex-end; gap:6px; }
+    .trx-total { font-size:14px; font-weight:800; color:var(--primary-light); white-space:nowrap; }
+    .trx-status {
+      font-size:10px; font-weight:700; padding:3px 8px;
+      border-radius:20px;
+    }
+    .trx-status.sukses { background:#e8f5e9; color:#2e7d32; }
+    .trx-status.batal { background:#fce4ec; color:#c62828; }
+    .btn-detail {
+      width:32px; height:32px; border-radius:8px;
+      background:var(--bg); border:none; cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+      color:var(--primary); font-size:14px; flex-shrink:0;
+    }
+
+    /* EMPTY */
+    .empty-state { text-align:center; padding:48px 20px; color:var(--text-muted); }
+    .empty-state i { font-size:48px; opacity:0.3; margin-bottom:12px; display:block; }
+    .empty-state p { font-size:14px; font-weight:600; }
+    .empty-state small { font-size:12px; }
+
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position:fixed; bottom:0; left:0; right:0;
+      background:var(--card); border-top:1px solid var(--border);
+      display:flex; z-index:100;
+      box-shadow:0 -4px 20px rgba(26,58,92,0.08);
+    }
+    .nav-item {
+      flex:1; display:flex; flex-direction:column;
+      align-items:center; padding:10px 4px 8px;
+      cursor:pointer; color:var(--text-muted);
+      font-size:10px; font-weight:600; gap:3px; text-decoration:none;
+    }
+    .nav-item i { font-size:18px; }
+    .nav-item.active { color:var(--primary-light); }
+
+    /* ===== MODAL DETAIL ===== */
+    .overlay {
+      position:fixed; inset:0; background:rgba(0,0,0,0.55);
+      z-index:200; display:none; align-items:flex-end; justify-content:center;
+    }
+    .overlay.show { display:flex; }
+    .modal-sheet {
+      background:var(--card); border-radius:20px 20px 0 0;
+      width:100%; max-width:480px; max-height:90vh;
+      overflow-y:auto; animation:slideUp 0.3s ease;
+      padding-bottom:env(safe-area-inset-bottom,20px);
+    }
+    @keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+    .modal-handle { width:40px; height:4px; background:var(--border); border-radius:2px; margin:12px auto 0; }
+    .modal-header {
+      padding:16px 20px; border-bottom:1px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between;
+      position:sticky; top:0; background:var(--card); z-index:2;
+    }
+    .modal-title { font-size:16px; font-weight:800; }
+    .btn-close {
+      width:32px; height:32px; border-radius:8px;
+      background:var(--bg); border:none; cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+      color:var(--text-muted); font-size:14px;
+    }
+    .modal-body { padding:20px; }
+
+    /* DETAIL CONTENT */
+    .detail-status-banner {
+      border-radius:var(--radius-sm); padding:12px 16px;
+      display:flex; align-items:center; gap:10px;
+      margin-bottom:16px;
+    }
+    .detail-status-banner.sukses { background:#e8f5e9; }
+    .detail-status-banner.batal { background:#fce4ec; }
+    .detail-status-banner i { font-size:20px; }
+    .detail-status-banner.sukses i { color:#2e7d32; }
+    .detail-status-banner.batal i { color:#c62828; }
+    .detail-status-banner span { font-size:13px; font-weight:700; }
+    .detail-status-banner.sukses span { color:#2e7d32; }
+    .detail-status-banner.batal span { color:#c62828; }
+
+    .detail-info-card {
+      background:var(--bg); border-radius:var(--radius-sm);
+      padding:14px; margin-bottom:16px;
+    }
+    .detail-row {
+      display:flex; justify-content:space-between;
+      align-items:flex-start; margin-bottom:10px;
+    }
+    .detail-row:last-child { margin-bottom:0; }
+    .detail-row .dl { font-size:12px; color:var(--text-muted); font-weight:600; }
+    .detail-row .dv { font-size:13px; font-weight:700; text-align:right; max-width:60%; }
+
+    .detail-section-title {
+      font-size:12px; font-weight:700; color:var(--text-muted);
+      text-transform:uppercase; letter-spacing:0.8px;
+      margin-bottom:10px;
+    }
+    .detail-item {
+      display:flex; justify-content:space-between;
+      align-items:center; padding:10px 0;
+      border-bottom:1px solid var(--border);
+    }
+    .detail-item:last-child { border-bottom:none; }
+    .detail-item-left { flex:1; }
+    .detail-item-nama { font-size:13px; font-weight:700; }
+    .detail-item-meta { font-size:11px; color:var(--text-muted); font-weight:500; margin-top:2px; }
+    .detail-item-subtotal { font-size:13px; font-weight:800; color:var(--primary-light); }
+
+    .detail-total-box {
+      background:var(--bg); border-radius:var(--radius-sm);
+      padding:14px; margin-top:16px;
+    }
+    .detail-total-row {
+      display:flex; justify-content:space-between; margin-bottom:8px;
+    }
+    .detail-total-row:last-child { margin-bottom:0; }
+    .detail-total-row span { font-size:13px; color:var(--text-muted); font-weight:600; }
+    .detail-total-row strong { font-size:13px; font-weight:800; }
+    .detail-total-row.main span { font-size:14px; color:var(--text); }
+    .detail-total-row.main strong { font-size:18px; color:var(--primary); }
+
+    .btn-batal {
+      width:100%; padding:14px; margin-top:20px;
+      background:#fce4ec; color:#c62828;
+      border:none; border-radius:var(--radius-sm);
+      font-family:inherit; font-size:14px; font-weight:800;
+      cursor:pointer; display:flex; align-items:center;
+      justify-content:center; gap:8px;
+    }
+    .btn-batal:active { opacity:0.8; }
+    .btn-batal-disabled {
+      width:100%; padding:14px; margin-top:20px;
+      background:var(--bg); color:var(--text-muted);
+      border:none; border-radius:var(--radius-sm);
+      font-family:inherit; font-size:14px; font-weight:700;
+      cursor:not-allowed;
+    }
+
+    /* KONFIRMASI BATAL */
+    .confirm-modal {
+      position:fixed; inset:0; background:rgba(0,0,0,0.55);
+      z-index:300; display:none;
+      align-items:center; justify-content:center; padding:20px;
+    }
+    .confirm-modal.show { display:flex; }
+    .confirm-box {
+      background:var(--card); border-radius:var(--radius);
+      padding:24px; width:100%; max-width:320px;
+      animation:popIn 0.2s ease;
+    }
+    @keyframes popIn { from{transform:scale(0.9);opacity:0} to{transform:scale(1);opacity:1} }
+    .confirm-box h3 { font-size:16px; font-weight:800; margin-bottom:8px; }
+    .confirm-box p { font-size:13px; color:var(--text-muted); margin-bottom:20px; line-height:1.5; }
+    .confirm-actions { display:flex; gap:10px; }
+    .btn { flex:1; padding:12px; border:none; border-radius:var(--radius-sm); font-family:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+    .btn-secondary { background:var(--bg); color:var(--text); }
+    .btn-danger { background:var(--danger); color:#fff; }
+
+    /* TOAST */
+    .toast {
+      position:fixed; bottom:90px; left:50%;
+      transform:translateX(-50%) translateY(20px);
+      background:var(--primary-dark); color:#fff;
+      padding:10px 20px; border-radius:20px;
+      font-size:13px; font-weight:600;
+      opacity:0; transition:all 0.3s; z-index:9999;
+      white-space:nowrap; pointer-events:none;
+    }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+    /* LOADING */
+    .loading-screen {
+      position:fixed; inset:0; background:var(--primary-dark);
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center; z-index:9999; gap:16px;
+    }
+    .load-logo { width:64px; height:64px; background:var(--accent); border-radius:18px; display:flex; align-items:center; justify-content:center; font-size:28px; color:var(--primary-dark); font-weight:800; }
+    .loading-screen p { color:rgba(255,255,255,0.7); font-size:14px; font-weight:500; }
+    .spinner { width:32px; height:32px; border:3px solid rgba(255,255,255,0.2); border-top-color:var(--accent); border-radius:50%; animation:spin 0.8s linear infinite; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+  </style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div class="loading-screen" id="loadingScreen">
+  <div class="load-logo">SJ</div>
+  <p>Memuat riwayat...</p>
+  <div class="spinner"></div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <button class="btn-back" onclick="window.location.href='index.html'">
+      <i class="fas fa-arrow-left"></i>
+    </button>
+    <div class="header-title">Riwayat Transaksi</div>
+  </div>
+  <div class="filter-row">
+    <input class="date-input" type="date" id="tglMulai" onchange="loadData()" />
+    <div class="date-sep">—</div>
+    <input class="date-input" type="date" id="tglAkhir" onchange="loadData()" />
+    <button class="btn-filter" onclick="resetFilter()">Hari Ini</button>
+  </div>
+</div>
+
+<!-- STATUS CHIPS -->
+<div class="filter-chips">
+  <button class="chip active" onclick="setStatus('')">Semua</button>
+  <button class="chip" onclick="setStatus('SUKSES')">Sukses</button>
+  <button class="chip" onclick="setStatus('BATAL')">Dibatalkan</button>
+</div>
+
+<!-- SUMMARY -->
+<div class="summary-bar">
+  <div class="summary-card">
+    <div class="sv" id="sumTrx">0</div>
+    <div class="sl">Transaksi</div>
+  </div>
+  <div class="summary-card">
+    <div class="sv" id="sumOmset">Rp 0</div>
+    <div class="sl">Total Omset</div>
+  </div>
+  <div class="summary-card">
+    <div class="sv" id="sumBatal">0</div>
+    <div class="sl">Dibatalkan</div>
+  </div>
+</div>
+
+<!-- LIST -->
+<div class="trx-list" id="trxList"></div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <a class="nav-item" onclick="window.location.href='index.html'"><i class="fas fa-home"></i> Beranda</a>
+  <a class="nav-item" onclick="window.location.href='kasir.html'"><i class="fas fa-cash-register"></i> Kasir</a>
+  <a class="nav-item active"><i class="fas fa-history"></i> Riwayat</a>
+  <a class="nav-item" onclick="window.location.href='laporan.html'"><i class="fas fa-chart-bar"></i> Laporan</a>
+</nav>
+
+<!-- ===== MODAL DETAIL ===== -->
+<div class="overlay" id="detailOverlay">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">Detail Transaksi</div>
+      <button class="btn-close" onclick="closeDetail()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+  </div>
+</div>
+
+<!-- ===== KONFIRMASI BATAL ===== -->
+<div class="confirm-modal" id="confirmModal">
+  <div class="confirm-box">
+    <h3>⚠️ Batalkan Transaksi?</h3>
+    <p>Stok barang akan dikembalikan secara otomatis. Tindakan ini tidak dapat diurungkan.</p>
+    <div class="confirm-actions">
+      <button class="btn btn-secondary" onclick="closeConfirm()">Tidak</button>
+      <button class="btn btn-danger" onclick="doBatal()">Ya, Batalkan</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="db.js"></script>
+<script src="models.js"></script>
+<script>
+  let currentStatus = "";
+  let selectedTrxId = null;
+
+  // ===================== INIT TANGGAL =====================
+  function initTanggal() {
+    const hari = hariIni();
+    document.getElementById("tglMulai").value = hari;
+    document.getElementById("tglAkhir").value = hari;
+  }
+
+  function resetFilter() {
+    initTanggal();
+    loadData();
+  }
+
+  function setStatus(s) {
+    currentStatus = s;
+    document.querySelectorAll(".chip").forEach(c => {
+      const label = s === "" ? "Semua" : s === "SUKSES" ? "Sukses" : "Dibatalkan";
+      c.classList.toggle("active", c.textContent === label ||
+        (s === "" && c.textContent === "Semua"));
+    });
+    loadData();
+  }
+
+  // ===================== LOAD DATA =====================
+  function loadData() {
+    const mulai = document.getElementById("tglMulai").value;
+    const akhir = document.getElementById("tglAkhir").value;
+
+    const filter = { tanggal_mulai: mulai, tanggal_akhir: akhir };
+    if (currentStatus) filter.status = currentStatus;
+
+    const list = TransaksiDB.getAll(filter);
+    renderSummary(list);
+    renderList(list);
+  }
+
+  // ===================== SUMMARY =====================
+  function renderSummary(list) {
+    const sukses = list.filter(t => t.status === "SUKSES");
+    const batal = list.filter(t => t.status === "BATAL");
+    const omset = sukses.reduce((s, t) => s + t.total_harga, 0);
+
+    document.getElementById("sumTrx").textContent = sukses.length;
+    document.getElementById("sumOmset").textContent = formatRupiah(omset);
+    document.getElementById("sumBatal").textContent = batal.length;
+  }
+
+  // ===================== RENDER LIST =====================
+  function renderList(list) {
+    const el = document.getElementById("trxList");
+
+    if (list.length === 0) {
+      el.innerHTML = `
+        <div class="empty-state">
+          <i class="fas fa-receipt"></i>
+          <p>Tidak ada transaksi</p>
+          <small>Coba ubah rentang tanggal</small>
+        </div>`;
+      return;
+    }
+
+    el.innerHTML = list.map(t => {
+      const isSukses = t.status === "SUKSES";
+      return `
+        <div class="trx-item" onclick="openDetail(${t.id_transaksi})">
+          <div class="trx-dot ${isSukses ? 'sukses' : 'batal'}">
+            <i class="fas fa-${isSukses ? 'check' : 'times'}"></i>
+          </div>
+          <div class="trx-info">
+            <div class="trx-nomor">${t.nomor_transaksi}</div>
+            <div class="trx-meta">${t.nama_kasir || '-'} • ${formatTanggal(t.tgl_transaksi)}</div>
+          </div>
+          <div class="trx-right">
+            <div class="trx-total">${formatRupiah(t.total_harga)}</div>
+            <div class="trx-status ${isSukses ? 'sukses' : 'batal'}">${isSukses ? 'Sukses' : 'Batal'}</div>
+          </div>
+          <button class="btn-detail" onclick="event.stopPropagation(); openDetail(${t.id_transaksi})">
+            <i class="fas fa-chevron-right"></i>
+          </button>
+        </div>`;
+    }).join("");
+  }
+
+  // ===================== DETAIL =====================
+  function openDetail(id) {
+    const t = TransaksiDB.getById(id);
+    if (!t) return;
+    const details = DetailTransaksiDB.getByTransaksi(id);
+    selectedTrxId = id;
+
+    const isSukses = t.status === "SUKSES";
+
+    const itemsHtml = details.map(d => `
+      <div class="detail-item">
+        <div class="detail-item-left">
+          <div class="detail-item-nama">${d.nama_barang}</div>
+          <div class="detail-item-meta">${formatRupiah(d.harga_at_time)} × ${d.jumlah}</div>
+        </div>
+        <div class="detail-item-subtotal">${formatRupiah(d.subtotal)}</div>
+      </div>`).join("");
+
+    const batalBtn = isSukses
+      ? `<button class="btn-batal" onclick="showConfirmBatal()">
+           <i class="fas fa-times-circle"></i> Batalkan Transaksi
+         </button>`
+      : `<button class="btn-batal-disabled">Transaksi sudah dibatalkan</button>`;
+
+    document.getElementById("detailBody").innerHTML = `
+      <div class="detail-status-banner ${isSukses ? 'sukses' : 'batal'}">
+        <i class="fas fa-${isSukses ? 'check-circle' : 'times-circle'}"></i>
+        <span>${isSukses ? 'Transaksi Berhasil' : 'Transaksi Dibatalkan'}</span>
+      </div>
+
+      <div class="detail-info-card">
+        <div class="detail-row">
+          <div class="dl">No. Transaksi</div>
+          <div class="dv">${t.nomor_transaksi}</div>
+        </div>
+        <div class="detail-row">
+          <div class="dl">Tanggal</div>
+          <div class="dv">${formatTanggal(t.tgl_transaksi)}</div>
+        </div>
+        <div class="detail-row">
+          <div class="dl">Kasir</div>
+          <div class="dv">${t.nama_kasir || '-'}</div>
+        </div>
+      </div>
+
+      <div class="detail-section-title">Daftar Item</div>
+      <div>${itemsHtml}</div>
+
+      <div class="detail-total-box">
+        <div class="detail-total-row main">
+          <span>Total Harga</span>
+          <strong>${formatRupiah(t.total_harga)}</strong>
+        </div>
+        <div class="detail-total-row">
+          <span>Dibayar</span>
+          <strong>${formatRupiah(t.bayar)}</strong>
+        </div>
+        <div class="detail-total-row">
+          <span>Kembalian</span>
+          <strong>${formatRupiah(t.kembalian)}</strong>
+        </div>
+      </div>
+
+      ${batalBtn}`;
+
+    document.getElementById("detailOverlay").classList.add("show");
+  }
+
+  function closeDetail() {
+    document.getElementById("detailOverlay").classList.remove("show");
+    selectedTrxId = null;
+  }
+
+  // ===================== BATAL =====================
+  function showConfirmBatal() {
+    document.getElementById("confirmModal").classList.add("show");
+  }
+  function closeConfirm() {
+    document.getElementById("confirmModal").classList.remove("show");
+  }
+  function doBatal() {
+    if (!selectedTrxId) return;
+    TransaksiDB.batalkan(selectedTrxId);
+    closeConfirm();
+    closeDetail();
+    loadData();
+    showToast("✅ Transaksi dibatalkan, stok dikembalikan.");
+  }
+
+  // ===================== TOAST =====================
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    setTimeout(() => el.classList.remove("show"), 2800);
+  }
+
+  // ===================== INIT =====================
+  async function init() {
+    if (!Session.isLoggedIn()) { window.location.href = "login.html"; return; }
+    await initDatabase();
+    initTanggal();
+    loadData();
+    document.getElementById("loadingScreen").style.display = "none";
+  }
+  init();
+</script>
+</body>
+</html>

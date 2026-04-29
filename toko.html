@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Sinar Jaya - Pengaturan Toko</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1a3a5c" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #1a3a5c;
+      --primary-light: #2563a8;
+      --primary-dark: #0f2236;
+      --accent: #f0a500;
+      --accent-light: #ffd166;
+      --bg: #f0f4f8;
+      --card: #ffffff;
+      --text: #1a2533;
+      --text-muted: #6b7a8d;
+      --border: #dce4ee;
+      --success: #10b981;
+      --danger: #ef4444;
+      --shadow-card: 0 2px 12px rgba(26,58,92,0.08);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { font-family:'Plus Jakarta Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding-bottom:100px; }
+
+    /* HEADER */
+    .header {
+      background:linear-gradient(135deg,var(--primary-dark),var(--primary) 60%,var(--primary-light));
+      padding:16px 20px 20px;
+      position:sticky; top:0; z-index:50;
+    }
+    .header-top { display:flex; align-items:center; gap:12px; }
+    .btn-back {
+      width:36px; height:36px; border-radius:10px;
+      background:rgba(255,255,255,0.15); border:none;
+      color:#fff; font-size:16px; cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .header-title { color:#fff; font-size:17px; font-weight:800; flex:1; }
+
+    /* PREVIEW BANNER */
+    .preview-banner {
+      margin:16px 20px 0;
+      background:var(--card);
+      border-radius:var(--radius);
+      overflow:hidden;
+      box-shadow:var(--shadow-card);
+      border:1px solid var(--border);
+    }
+    .preview-cover {
+      height:90px;
+      background:linear-gradient(135deg,var(--primary-dark),var(--primary-light));
+      position:relative;
+      display:flex; align-items:flex-end;
+      padding:0 16px 0;
+    }
+    .preview-logo-wrap {
+      position:relative;
+      margin-bottom:-24px;
+    }
+    .preview-logo {
+      width:64px; height:64px;
+      border-radius:16px;
+      border:3px solid #fff;
+      object-fit:cover;
+      background:var(--accent);
+      display:flex; align-items:center; justify-content:center;
+      font-size:24px; font-weight:800; color:var(--primary-dark);
+      overflow:hidden;
+    }
+    .preview-logo img { width:100%; height:100%; object-fit:cover; }
+    .preview-info { padding:36px 16px 16px; }
+    .preview-nama { font-size:17px; font-weight:800; color:var(--text); }
+    .preview-slogan { font-size:12px; color:var(--text-muted); font-weight:500; margin-top:2px; }
+    .preview-kontak { display:flex; gap:12px; margin-top:10px; flex-wrap:wrap; }
+    .preview-kontak-item {
+      display:flex; align-items:center; gap:5px;
+      font-size:11px; color:var(--text-muted); font-weight:600;
+    }
+    .preview-kontak-item i { color:var(--primary-light); font-size:11px; }
+
+    /* SECTION */
+    .section { padding:20px 20px 0; }
+    .section-title {
+      font-size:11px; font-weight:700; color:var(--text-muted);
+      text-transform:uppercase; letter-spacing:1px; margin-bottom:12px;
+    }
+    .form-card {
+      background:var(--card); border-radius:var(--radius);
+      box-shadow:var(--shadow-card); border:1px solid var(--border);
+      overflow:hidden;
+    }
+
+    /* LOGO UPLOAD */
+    .logo-section {
+      padding:16px;
+      display:flex; align-items:center; gap:14px;
+      border-bottom:1px solid var(--border);
+    }
+    .logo-preview {
+      width:72px; height:72px; border-radius:16px;
+      background:var(--bg); border:2px dashed var(--border);
+      display:flex; align-items:center; justify-content:center;
+      overflow:hidden; flex-shrink:0; font-size:26px;
+      color:var(--text-muted); font-weight:800;
+    }
+    .logo-preview img { width:100%; height:100%; object-fit:cover; }
+    .logo-actions { flex:1; }
+    .logo-label { font-size:13px; font-weight:700; margin-bottom:8px; }
+    .logo-btn-row { display:flex; gap:8px; }
+    .btn-logo {
+      flex:1; padding:8px;
+      border:1.5px solid var(--border);
+      border-radius:var(--radius-sm);
+      background:var(--bg); color:var(--text);
+      font-family:inherit; font-size:11px; font-weight:700;
+      cursor:pointer; display:flex; align-items:center;
+      justify-content:center; gap:5px;
+    }
+    .btn-logo:active { background:var(--border); }
+    .btn-logo-del {
+      width:36px; padding:8px;
+      border:1.5px solid #fce4ec;
+      border-radius:var(--radius-sm);
+      background:#fce4ec; color:var(--danger);
+      font-family:inherit; font-size:12px;
+      cursor:pointer; display:flex; align-items:center;
+      justify-content:center;
+    }
+
+    /* FORM FIELDS */
+    .form-field {
+      padding:14px 16px;
+      border-bottom:1px solid var(--border);
+      display:flex; flex-direction:column; gap:6px;
+    }
+    .form-field:last-child { border-bottom:none; }
+    .form-label {
+      font-size:11px; font-weight:700; color:var(--text-muted);
+      display:flex; align-items:center; gap:6px;
+    }
+    .form-label i { font-size:11px; color:var(--primary-light); }
+    .form-input {
+      padding:10px 12px; border:1.5px solid var(--border);
+      border-radius:var(--radius-sm); font-family:inherit;
+      font-size:14px; color:var(--text); outline:none; background:#fff;
+      transition:border-color 0.2s;
+    }
+    .form-input:focus { border-color:var(--primary-light); }
+    textarea.form-input { resize:none; min-height:80px; line-height:1.5; }
+
+    /* SOSMED */
+    .sosmed-item {
+      padding:12px 16px;
+      border-bottom:1px solid var(--border);
+      display:flex; align-items:center; gap:10px;
+    }
+    .sosmed-item:last-child { border-bottom:none; }
+    .sosmed-icon {
+      width:36px; height:36px; border-radius:10px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:16px; flex-shrink:0;
+    }
+    .sosmed-tiktok { background:#010101; color:#fff; }
+    .sosmed-instagram { background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888); color:#fff; }
+    .sosmed-facebook { background:#1877f2; color:#fff; }
+    .sosmed-web { background:var(--primary); color:#fff; }
+    .sosmed-telegram { background:#2ca5e0; color:#fff; }
+    .sosmed-input {
+      flex:1; padding:9px 12px;
+      border:1.5px solid var(--border);
+      border-radius:var(--radius-sm); font-family:inherit;
+      font-size:13px; color:var(--text); outline:none; background:#fff;
+    }
+    .sosmed-input:focus { border-color:var(--primary-light); }
+
+    /* TELEGRAM SECTION */
+    .telegram-note {
+      background:#e3f2fd; border-radius:var(--radius-sm);
+      padding:10px 12px; font-size:11px; color:#1565c0;
+      font-weight:600; display:flex; align-items:flex-start;
+      gap:8px; margin:0 16px 12px;
+    }
+    .telegram-note i { margin-top:1px; flex-shrink:0; }
+
+    /* SAVE BUTTON */
+    .save-wrap { padding:20px; }
+    .btn-save {
+      width:100%; padding:15px;
+      background:var(--primary); color:#fff;
+      border:none; border-radius:var(--radius-sm);
+      font-family:inherit; font-size:15px; font-weight:800;
+      cursor:pointer; display:flex; align-items:center;
+      justify-content:center; gap:8px;
+      transition:opacity 0.2s;
+    }
+    .btn-save:active { opacity:0.85; }
+
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position:fixed; bottom:0; left:0; right:0;
+      background:var(--card); border-top:1px solid var(--border);
+      display:flex; z-index:100;
+      box-shadow:0 -4px 20px rgba(26,58,92,0.08);
+    }
+    .nav-item {
+      flex:1; display:flex; flex-direction:column;
+      align-items:center; padding:10px 4px 8px;
+      cursor:pointer; color:var(--text-muted);
+      font-size:10px; font-weight:600; gap:3px; text-decoration:none;
+    }
+    .nav-item i { font-size:18px; }
+    .nav-item.active { color:var(--primary-light); }
+
+    /* TOAST */
+    .toast {
+      position:fixed; bottom:90px; left:50%;
+      transform:translateX(-50%) translateY(20px);
+      background:var(--primary-dark); color:#fff;
+      padding:10px 20px; border-radius:20px;
+      font-size:13px; font-weight:600;
+      opacity:0; transition:all 0.3s; z-index:9999;
+      white-space:nowrap; pointer-events:none;
+    }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+    /* LOADING */
+    .loading-screen {
+      position:fixed; inset:0; background:var(--primary-dark);
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center; z-index:9999; gap:16px;
+    }
+    .load-logo { width:64px; height:64px; background:var(--accent); border-radius:18px; display:flex; align-items:center; justify-content:center; font-size:28px; color:var(--primary-dark); font-weight:800; }
+    .loading-screen p { color:rgba(255,255,255,0.7); font-size:14px; font-weight:500; }
+    .spinner { width:32px; height:32px; border:3px solid rgba(255,255,255,0.2); border-top-color:var(--accent); border-radius:50%; animation:spin 0.8s linear infinite; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+  </style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div class="loading-screen" id="loadingScreen">
+  <div class="load-logo">SJ</div>
+  <p>Memuat pengaturan...</p>
+  <div class="spinner"></div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <button class="btn-back" onclick="window.location.href='index.html'">
+      <i class="fas fa-arrow-left"></i>
+    </button>
+    <div class="header-title">Pengaturan Toko</div>
+  </div>
+</div>
+
+<!-- PREVIEW BANNER -->
+<div class="preview-banner">
+  <div class="preview-cover">
+    <div class="preview-logo-wrap">
+      <div class="preview-logo" id="previewLogo">SJ</div>
+    </div>
+  </div>
+  <div class="preview-info">
+    <div class="preview-nama" id="previewNama">Sinar Jaya</div>
+    <div class="preview-slogan" id="previewSlogan">Melayani Dengan Sepenuh Hati</div>
+    <div class="preview-kontak">
+      <div class="preview-kontak-item" id="previewTelp" style="display:none">
+        <i class="fas fa-phone"></i>
+        <span id="previewTelpVal">-</span>
+      </div>
+      <div class="preview-kontak-item" id="previewAlamat" style="display:none">
+        <i class="fas fa-map-marker-alt"></i>
+        <span id="previewAlamatVal">-</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOGO -->
+<div class="section">
+  <div class="section-title">Logo Toko</div>
+  <div class="form-card">
+    <div class="logo-section">
+      <div class="logo-preview" id="logoPreview">SJ</div>
+      <div class="logo-actions">
+        <div class="logo-label">Foto / Logo Toko</div>
+        <div class="logo-btn-row">
+          <button class="btn-logo" onclick="piliGaleri()">
+            <i class="fas fa-images"></i> Galeri
+          </button>
+          <button class="btn-logo" onclick="bukaKamera()">
+            <i class="fas fa-camera"></i> Kamera
+          </button>
+          <button class="btn-logo-del" onclick="hapusLogo()" id="btnHapusLogo" style="display:none">
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <input type="file" id="inputGaleri" accept="image/*" style="display:none" onchange="handleLogoFile(this)" />
+  <input type="file" id="inputKamera" accept="image/*" capture="environment" style="display:none" onchange="handleLogoFile(this)" />
+</div>
+
+<!-- PROFIL TOKO -->
+<div class="section">
+  <div class="section-title">Profil Toko</div>
+  <div class="form-card">
+    <div class="form-field">
+      <div class="form-label"><i class="fas fa-store"></i> Nama Toko *</div>
+      <input class="form-input" type="text" id="fnama" placeholder="cth: Sinar Jaya" oninput="updatePreview()" />
+    </div>
+    <div class="form-field">
+      <div class="form-label"><i class="fas fa-quote-left"></i> Slogan</div>
+      <input class="form-input" type="text" id="fslogan" placeholder="cth: Melayani Dengan Sepenuh Hati" oninput="updatePreview()" />
+    </div>
+    <div class="form-field">
+      <div class="form-label"><i class="fas fa-phone"></i> Nomor Telepon</div>
+      <input class="form-input" type="tel" id="ftelp" placeholder="cth: 08123456789" oninput="updatePreview()" />
+    </div>
+    <div class="form-field">
+      <div class="form-label"><i class="fas fa-map-marker-alt"></i> Alamat</div>
+      <textarea class="form-input" id="falamat" placeholder="cth: Jl. Merdeka No.1, Jakarta" oninput="updatePreview()"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- MEDIA SOSIAL -->
+<div class="section">
+  <div class="section-title">Media Sosial & Website</div>
+  <div class="form-card">
+    <div class="sosmed-item">
+      <div class="sosmed-icon sosmed-tiktok"><i class="fab fa-tiktok"></i></div>
+      <input class="sosmed-input" type="text" id="ftiktok" placeholder="username TikTok" />
+    </div>
+    <div class="sosmed-item">
+      <div class="sosmed-icon sosmed-instagram"><i class="fab fa-instagram"></i></div>
+      <input class="sosmed-input" type="text" id="finstagram" placeholder="username Instagram" />
+    </div>
+    <div class="sosmed-item">
+      <div class="sosmed-icon sosmed-facebook"><i class="fab fa-facebook-f"></i></div>
+      <input class="sosmed-input" type="text" id="ffacebook" placeholder="username Facebook" />
+    </div>
+    <div class="sosmed-item">
+      <div class="sosmed-icon sosmed-web"><i class="fas fa-globe"></i></div>
+      <input class="sosmed-input" type="url" id="fweb" placeholder="https://website.com" />
+    </div>
+  </div>
+</div>
+
+<!-- TELEGRAM -->
+<div class="section">
+  <div class="section-title">Notifikasi Telegram</div>
+  <div class="form-card">
+    <div class="telegram-note" style="padding-top:12px">
+      <i class="fas fa-info-circle"></i>
+      <span>Opsional. Isi jika ingin menerima notifikasi transaksi via Telegram Bot.</span>
+    </div>
+    <div class="sosmed-item">
+      <div class="sosmed-icon sosmed-telegram"><i class="fab fa-telegram-plane"></i></div>
+      <input class="sosmed-input" type="text" id="ftelegram_token" placeholder="Bot Token" />
+    </div>
+    <div class="sosmed-item" style="border-bottom:none">
+      <div class="sosmed-icon sosmed-telegram"><i class="fas fa-hashtag"></i></div>
+      <input class="sosmed-input" type="text" id="ftelegram_chat_id" placeholder="Chat ID" />
+    </div>
+  </div>
+</div>
+
+<!-- SAVE -->
+<div class="save-wrap">
+  <button class="btn-save" onclick="simpanPengaturan()">
+    <i class="fas fa-save"></i> Simpan Pengaturan
+  </button>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <a class="nav-item" onclick="window.location.href='index.html'"><i class="fas fa-home"></i> Beranda</a>
+  <a class="nav-item" onclick="window.location.href='kasir.html'"><i class="fas fa-cash-register"></i> Kasir</a>
+  <a class="nav-item" onclick="window.location.href='riwayat.html'"><i class="fas fa-history"></i> Riwayat</a>
+  <a class="nav-item" onclick="window.location.href='laporan.html'"><i class="fas fa-chart-bar"></i> Laporan</a>
+</nav>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="db.js"></script>
+<script src="models.js"></script>
+<script>
+  let logoBase64 = null;
+
+  // ===================== LOAD DATA =====================
+  function loadData() {
+    const toko = TokoDB.get();
+    if (!toko) return;
+
+    document.getElementById("fnama").value = toko.nama_toko || "";
+    document.getElementById("fslogan").value = toko.slogan || "";
+    document.getElementById("ftelp").value = toko.telepon || "";
+    document.getElementById("falamat").value = toko.alamat || "";
+    document.getElementById("ftiktok").value = toko.tiktok || "";
+    document.getElementById("finstagram").value = toko.instagram || "";
+    document.getElementById("ffacebook").value = toko.facebook || "";
+    document.getElementById("fweb").value = toko.web || "";
+    document.getElementById("ftelegram_token").value = toko.telegram_token || "";
+    document.getElementById("ftelegram_chat_id").value = toko.telegram_chat_id || "";
+
+    // Logo
+    if (toko.logo) {
+      logoBase64 = toko.logo;
+      setLogoPreview(toko.logo);
+    }
+
+    updatePreview();
+  }
+
+  // ===================== PREVIEW LIVE =====================
+  function updatePreview() {
+    const nama = document.getElementById("fnama").value || "Nama Toko";
+    const slogan = document.getElementById("fslogan").value || "";
+    const telp = document.getElementById("ftelp").value || "";
+    const alamat = document.getElementById("falamat").value || "";
+
+    document.getElementById("previewNama").textContent = nama;
+    document.getElementById("previewSlogan").textContent = slogan;
+
+    const telpEl = document.getElementById("previewTelp");
+    const alamatEl = document.getElementById("previewAlamat");
+
+    if (telp) {
+      telpEl.style.display = "flex";
+      document.getElementById("previewTelpVal").textContent = telp;
+    } else {
+      telpEl.style.display = "none";
+    }
+
+    if (alamat) {
+      alamatEl.style.display = "flex";
+      document.getElementById("previewAlamatVal").textContent = alamat.split("\n")[0];
+    } else {
+      alamatEl.style.display = "none";
+    }
+
+    // Update initial jika belum ada logo
+    if (!logoBase64) {
+      const initial = nama.charAt(0).toUpperCase() + (nama.split(" ")[1]?.charAt(0).toUpperCase() || "");
+      document.getElementById("previewLogo").textContent = initial;
+      document.getElementById("logoPreview").textContent = initial;
+    }
+  }
+
+  // ===================== LOGO =====================
+  function piliGaleri() { document.getElementById("inputGaleri").click(); }
+  function bukaKamera() { document.getElementById("inputKamera").click(); }
+
+  async function handleLogoFile(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const base64 = await fileToBase64(file);
+    logoBase64 = base64;
+    setLogoPreview(base64);
+    input.value = "";
+  }
+
+  function setLogoPreview(src) {
+    const logoEl = document.getElementById("logoPreview");
+    const previewEl = document.getElementById("previewLogo");
+    logoEl.innerHTML = `<img src="${src}" style="width:100%;height:100%;object-fit:cover;border-radius:14px" />`;
+    previewEl.innerHTML = `<img src="${src}" style="width:100%;height:100%;object-fit:cover" />`;
+    document.getElementById("btnHapusLogo").style.display = "flex";
+  }
+
+  function hapusLogo() {
+    logoBase64 = null;
+    const nama = document.getElementById("fnama").value || "SJ";
+    const initial = nama.charAt(0).toUpperCase() + (nama.split(" ")[1]?.charAt(0).toUpperCase() || "");
+    document.getElementById("logoPreview").textContent = initial;
+    document.getElementById("previewLogo").textContent = initial;
+    document.getElementById("btnHapusLogo").style.display = "none";
+  }
+
+  // ===================== SIMPAN =====================
+  function simpanPengaturan() {
+    const nama = document.getElementById("fnama").value.trim();
+    if (!nama) { showToast("⚠️ Nama toko wajib diisi!"); return; }
+
+    TokoDB.update({
+      nama_toko: nama,
+      slogan: document.getElementById("fslogan").value.trim(),
+      telepon: document.getElementById("ftelp").value.trim(),
+      alamat: document.getElementById("falamat").value.trim(),
+      logo: logoBase64,
+      tiktok: document.getElementById("ftiktok").value.trim(),
+      instagram: document.getElementById("finstagram").value.trim(),
+      facebook: document.getElementById("ffacebook").value.trim(),
+      web: document.getElementById("fweb").value.trim(),
+      telegram_token: document.getElementById("ftelegram_token").value.trim(),
+      telegram_chat_id: document.getElementById("ftelegram_chat_id").value.trim(),
+    });
+
+    showToast("✅ Pengaturan toko disimpan!");
+  }
+
+  // ===================== TOAST =====================
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    setTimeout(() => el.classList.remove("show"), 2500);
+  }
+
+  // ===================== INIT =====================
+  async function init() {
+    if (!Session.isLoggedIn()) { window.location.href = "login.html"; return; }
+    const session = Session.get();
+    if (session.role !== "admin") { window.location.href = "index.html"; return; }
+    await initDatabase();
+    loadData();
+    document.getElementById("loadingScreen").style.display = "none";
+  }
+  init();
+</script>
+</body>
+</html>
